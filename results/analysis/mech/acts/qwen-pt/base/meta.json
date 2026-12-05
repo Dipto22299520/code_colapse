@@ -1,0 +1,38 @@
+{
+ "model": "qwen-pt",
+ "ckpt": "base",
+ "weights": "Qwen/Qwen2.5-Coder-1.5B",
+ "style": "completion",
+ "n_layers": 28,
+ "n_points": 29,
+ "d_model": 1536,
+ "hooks": "0 = token embedding output; i >= 1 = output of decoder block i (pre final norm)",
+ "token_position": "last prompt token",
+ "run_dtype": "float32",
+ "store_dtype": "float16",
+ "seed": 0,
+ "n_overflow_fp16": 0,
+ "max_abs": 103.27627563476562,
+ "last_token_examples": [
+  {
+   "task_id": "p03623",
+   "n_prompt_tokens": 312,
+   "last_token": "\n",
+   "prompt_tail": " from standard input and writes to standard output.\n\n```python\n"
+  },
+  {
+   "task_id": "p02613",
+   "n_prompt_tokens": 400,
+   "last_token": "\n",
+   "prompt_tail": " from standard input and writes to standard output.\n\n```python\n"
+  },
+  {
+   "task_id": "p03369",
+   "n_prompt_tokens": 412,
+   "last_token": "\n",
+   "prompt_tail": " from standard input and writes to standard output.\n\n```python\n"
+  }
+ ],
+ "torch": "2.14.0+cu130",
+ "transformers": "5.20.2"
+}

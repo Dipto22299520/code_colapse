@@ -1,0 +1,110 @@
+# Defaults for every step. Override with --config my.yaml (only the keys you change)
+# or with COLLAPSE_ROOT / COLLAPSE_CKPT_ROOT for the two directories.
+
+root: ./work              # tasks, samples, metrics, reports (small files; put on Drive)
+ckpt_root: null           # model checkpoints, ~3 GB each (null = <root>/ckpt)
+
+models:
+  qwen: Qwen/Qwen2.5-Coder-1.5B-Instruct
+  deepseek: deepseek-ai/deepseek-coder-1.3b-instruct
+  llama: meta-llama/Llama-3.2-1B-Instruct      # gated: needs an HF token (v1 only)
+  # plan v2: pretrained releases of the main models, and the instruct models run with the
+  # completion prompt as a control (all listed under `completion` below)
+  qwen-pt: Qwen/Qwen2.5-Coder-1.5B
+  deepseek-pt: deepseek-ai/deepseek-coder-1.3b-base
+  qwen-cp: Qwen/Qwen2.5-Coder-1.5B-Instruct
+  deepseek-cp: deepseek-ai/deepseek-coder-1.3b-instruct
+  # (scale models 0.5B-7B were cut from plan v2 on 15 Nov to pay for the new piece 6)
+
+# Model keys that get the completion prompt instead of the chat prompt.
+completion: [qwen-pt, deepseek-pt, qwen-cp, deepseek-cp]
+
+# A tuning regime is written <model>.<regime>, e.g. qwen.hnarrow: it starts from the model's
+# released weights and keeps its own checkpoints and runs under that name.
+regimes:
+  per_problem: 4           # examples per training problem in every regime
+  self_n: 32               # samples per training problem when collecting a model's own solutions
+  seed: 0
+
+codenet:
+  dir: null                # where codenet.sqlite goes (null = <root>/codenet). Use local disk, not Drive.
+  url: https://codait-cos-dax.s3.us.cloud-object-storage.appdomain.cloud/dax-project-codenet/1.0.0/Project_CodeNet.tar.gz
+
+tasks:
+  seed: 0
+  n_eval: 500
+  eval_oversample: 1.4     # candidates checked per kept eval task
+  min_human: 100           # accepted human Python 3 solutions an eval task needs
+  max_human: 300           # cap per task (one solution per user)
+  n_train: 1500
+  train_min_human: 20
+  train_solutions: 8       # human solutions per train problem used for SFT
+  max_statement_chars: 4000
+  max_solution_chars: 3000
+  test_agreement: 0.8      # share of probed human solutions that must pass a test to keep it
+
+exec:
+  timeout: 6.0             # seconds per test, wall clock
+  memory_mb: 1024
+  workers: null            # null = number of CPUs
+
+sampling:
+  backend: vllm            # vllm | hf
+  n: 256
+  temperature: 1.0
+  top_p: 1.0
+  max_tokens: 512
+  max_model_len: 4096
+  seed: 0
+  chunk_tasks: 50          # tasks per resumable chunk
+  hf_batch: 64
+  max_num_seqs: 1024   # concurrent sequences in vLLM (A100 80 GB)
+
+calibration:
+  n_bins: 10
+
+diversity:
+  m: 20                    # correct samples per task after rarefaction
+  reps: 50                 # random subsamples averaged per task
+  tau: 0.7                 # similarity threshold of the soft structural clustering
+  rare: 0.10               # human prevalence below this counts as rare
+  kl_alpha: 0.5            # additive smoothing for KL(human || model)
+  seed: 0
+
+sft:
+  epochs: 3
+  lr: 1.0e-5
+  batch_size: 8            # micro-batch; effective batch = batch_size * grad_accum
+  grad_accum: 2
+  data: null               # SFT jsonl (null = tasks/sft_train.jsonl, or sql_train.jsonl for suite sql)
+  warmup_frac: 0.05
+  weight_decay: 0.0
+  max_len: 2048
+  grad_ckpt: true  # needed: 2048-token examples OOM an 80 GB A100 without it
+  checkpoint_fracs: [0.03, 0.1, 0.2, 0.4, 0.7, 1.0]
+  seed: 0
+
+interpolate:
+  alphas: [0.25, 0.5, 0.75]
+
+score:
+  samples_per_task: 16
+  temperatures: [0.5, 0.67, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0, 3.0]
+  batch_size: 32
+
+cost:
+  n: 32                    # samples per task under the ban
+  min_model_use: 0.5       # the favourite must appear in this share of correct samples
+  min_human_avoid: 0.1     # and this share of human solutions must do without it
+
+ban:                       # plan v2 shared bans (suites sban, sban-syn, ctl-self, ctl-neutral)
+  n: 64                    # samples per task per condition
+  min_human_use: 0.30      # the banned feature is used by at least this share of human solutions
+  min_human_avoid: 0.20    # and avoided by at least this share (the task is solvable without it)
+  neutral: "Make sure the program handles the input format exactly as described."
+  prefix_frac: 0.3         # prefix-start control: share of a human solution's lines given to the model
+  seed: 0
+
+bird:
+  n_eval: 500
+  seed: 0

@@ -1,0 +1,10 @@
+{
+ "weights": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+ "style": "completion",
+ "n": 256,
+ "temperature": 1.0,
+ "top_p": 1.0,
+ "max_tokens": 512,
+ "backend": "vllm",
+ "seconds": 1241
+}

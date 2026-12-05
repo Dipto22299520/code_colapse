@@ -1,0 +1,9 @@
+{
+ "weights": "/content/drive/MyDrive/collapse/ckpt/py/qwen/step-000224",
+ "n": 256,
+ "temperature": 1.0,
+ "top_p": 1.0,
+ "max_tokens": 512,
+ "backend": "vllm",
+ "seconds": 2038
+}

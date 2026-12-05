@@ -1,0 +1,38 @@
+{
+ "model": "qwen",
+ "ckpt": "base",
+ "weights": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+ "style": "chat",
+ "n_layers": 28,
+ "n_points": 29,
+ "d_model": 1536,
+ "hooks": "0 = token embedding output; i >= 1 = output of decoder block i (pre final norm)",
+ "token_position": "last prompt token",
+ "run_dtype": "float32",
+ "store_dtype": "float16",
+ "seed": 0,
+ "n_overflow_fp16": 0,
+ "max_abs": 106.57058715820312,
+ "last_token_examples": [
+  {
+   "task_id": "p03623",
+   "n_prompt_tokens": 354,
+   "last_token": "\n",
+   "prompt_tail": "\n\nSample Output 2\n\nA<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "task_id": "p02613",
+   "n_prompt_tokens": 442,
+   "last_token": "\n",
+   "prompt_tail": " 0\nRE x 0<|im_end|>\n<|im_start|>assistant\n"
+  },
+  {
+   "task_id": "p03369",
+   "n_prompt_tokens": 455,
+   "last_token": "\n",
+   "prompt_tail": " is 700 yen.<|im_end|>\n<|im_start|>assistant\n"
+  }
+ ],
+ "torch": "2.14.0+cu130",
+ "transformers": "5.20.2"
+}

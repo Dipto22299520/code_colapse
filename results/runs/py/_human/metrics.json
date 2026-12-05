@@ -1,0 +1,17 @@
+{
+ "n_tasks": 500,
+ "n_div_tasks": 500,
+ "div_distinct_ast": 18.46608,
+ "div_distinct_approach": 11.650879999999999,
+ "div_approach_entropy": 2.037399941778883,
+ "div_pairwise_dist": 0.5749756275430568,
+ "div_cluster_coverage": 0.17965994009199124,
+ "div_mass_coverage": 0.6909169851041799,
+ "div_soft_coverage": 0.7113539360889979,
+ "div_novel_share": 0.0,
+ "div_kl_human_model": 0.37588174184015183,
+ "div_rare_recall": 0.21509176169871777,
+ "div_common_recall": 0.9814614893220642,
+ "div_distinct_clusters": 9.57328,
+ "clusters_per_task": 58.384
+}

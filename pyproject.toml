@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "collapse"
+version = "0.1.0"
+description = "Calibration is blind to collapse in small code models"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pandas", "pyyaml", "tqdm", "matplotlib"]
+
+[project.optional-dependencies]
+# Colab already ships torch; these only pin what the GPU steps import.
+gpu = ["torch", "transformers>=4.45", "accelerate", "safetensors"]
+vllm = ["vllm"]
+sql = ["sqlglot"]
+dev = ["pytest"]
+
+[project.scripts]
+collapse = "collapse.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+collapse = ["default.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,9 @@
+{
+ "weights": "deepseek-ai/deepseek-coder-1.3b-instruct",
+ "n": 256,
+ "temperature": 1.0,
+ "top_p": 1.0,
+ "max_tokens": 512,
+ "backend": "vllm",
+ "seconds": 3708
+}

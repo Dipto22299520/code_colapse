@@ -1,0 +1,28 @@
+{
+ "deepseek": {
+  "distinct_approach": 8.410617283950616,
+  "distinct_ast": 16.51530864197531,
+  "approach_entropy": 1.5917762682044723,
+  "pairwise_dist": 0.5600042556671507,
+  "cluster_coverage": 0.20225026353924475,
+  "mass_coverage": 0.7888888406653916,
+  "soft_coverage": 0.7983808775813714,
+  "kl_human_model": 0.3394584686790746,
+  "rare_recall": 0.19666815236321086,
+  "common_recall": 0.9843479692053098,
+  "novel_share": 0.0
+ },
+ "qwen": {
+  "distinct_approach": 6.304716981132074,
+  "distinct_ast": 14.97188679245283,
+  "approach_entropy": 1.2546877204070177,
+  "pairwise_dist": 0.5101315759061957,
+  "cluster_coverage": 0.2123683731326572,
+  "mass_coverage": 0.8441570674787922,
+  "soft_coverage": 0.8469491909277084,
+  "kl_human_model": 0.3003078641090193,
+  "rare_recall": 0.17891246448069292,
+  "common_recall": 0.9830131712259372,
+  "novel_share": 0.0
+ }
+}
