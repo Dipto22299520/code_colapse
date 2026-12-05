@@ -8,3 +8,4 @@ ckpt/
 *.sqlite
 results/_aside/
 dgx_run.log
+run.log

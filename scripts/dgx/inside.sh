@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Runs inside the container; start it through scripts/dgx/run.sh, not directly.
-# Stages: info | test | smoke | sample (GPU, as your user) | judge (no GPU, no network, root)
+# Stages of the ban benchmark. Started by scripts/dgx/run.sh (inside the container, CODE=/code)
+# or scripts/wsl/run.sh (inside WSL, CODE=<the clone>); not meant to be run by hand.
+#   info | test | smoke | sample   GPU, as your user
+#   judge                          root (the sandbox drops every program to "nobody")
+# Needs COLLAPSE_ROOT (the results folder); CODE and PY default to the container's layout.
 set -euo pipefail
-export PYTHONPATH=/code/src${PYTHONPATH:+:$PYTHONPATH}
-PY=python3
+CODE=${CODE:-/code}
+PY=${PY:-python3}
+: "${COLLAPSE_ROOT:?COLLAPSE_ROOT must be set}"
+export PYTHONPATH=$CODE/src${PYTHONPATH:+:$PYTHONPATH}
 REGIMES="qwen.hwide qwen.hnarrow"
 RCKPT=step-000528
 SUITES="sban ctl-self ctl-neutral ctl-prefix sban-syn"
 say() { echo "[$(date '+%F %T')] $*"; }
-gpu_collapse() { "$PY" /code/scripts/dgx/collapse_gpu.py "$@"; }
+gpu_collapse() { "$PY" "$CODE/scripts/dgx/collapse_gpu.py" "$@"; }
 collapse() { "$PY" -m collapse.cli "$@"; }
 
 case "${1:-}" in
@@ -25,17 +30,17 @@ PY
 
 test)
   # never with a real root set: the tests build their own throwaway roots
-  cd /code
+  cd "$CODE"
   env -u COLLAPSE_ROOT -u COLLAPSE_CKPT_ROOT "$PY" -m pytest -q -p no:cacheprovider tests
   ;;
 
 smoke)
   # vLLM on this machine, on 3 tasks, in a throwaway root (never --limit/--n on the real root:
   # finished tasks are skipped on resume, so a short run there would be kept)
-  SM=/tmp/smoke
-  rm -rf "$SM" && mkdir -p "$SM" && cp -r /code/results/tasks "$SM/"
-  env COLLAPSE_ROOT="$SM" "$PY" /code/scripts/dgx/collapse_gpu.py sample --suite sban --model qwen --ckpt base --limit 3 --n 4
-  env COLLAPSE_ROOT="$SM" "$PY" /code/scripts/dgx/collapse_gpu.py sample --suite sban --model qwen.hwide --ckpt "$RCKPT" --limit 3 --n 4
+  SM=${TMPDIR:-/tmp}/collapse_smoke_$(id -u)
+  rm -rf "$SM" && mkdir -p "$SM" && cp -r "$COLLAPSE_ROOT/tasks" "$SM/"
+  env COLLAPSE_ROOT="$SM" "$PY" "$CODE/scripts/dgx/collapse_gpu.py" sample --suite sban --model qwen --ckpt base --limit 3 --n 4
+  env COLLAPSE_ROOT="$SM" "$PY" "$CODE/scripts/dgx/collapse_gpu.py" sample --suite sban --model qwen.hwide --ckpt "$RCKPT" --limit 3 --n 4
   COLLAPSE_ROOT=$SM "$PY" - <<'PY'
 import json, os
 from pathlib import Path
@@ -59,6 +64,7 @@ for run in ("qwen/base", "qwen.hwide/step-000528"):
 print("prompt head:", prompts.messages(next(iter(tasks.values())))[0]["content"][:200])
 raise SystemExit("smoke test failed: answers are not Python programs" if bad else 0)
 PY
+  rm -rf "$SM"
   say "smoke test passed"
   ;;
 
@@ -66,12 +72,13 @@ sample)
   # 1) qwen base on sban: 5 tasks hold 8 samples from an earlier smoke test. Move that run aside
   #    (kept under results/_aside/, which git ignores) and sample it again in full.
   "$PY" - <<'PY'
-import gzip, json, shutil, time
+import gzip, json, os, shutil, time
 from pathlib import Path
-d = Path("/code/results/runs/sban/qwen/base")
+root = Path(os.environ["COLLAPSE_ROOT"])
+d = root / "runs/sban/qwen/base"
 s = d / "samples.jsonl.gz"
 if s.exists() and any(len(json.loads(l)["texts"]) != 64 for l in gzip.open(s, "rt", encoding="utf-8")):
-    dest = Path("/code/results/_aside") / time.strftime("sban_qwen_base_n8_%Y%m%d-%H%M%S")
+    dest = root / "_aside" / time.strftime("sban_qwen_base_n8_%Y%m%d-%H%M%S")
     dest.parent.mkdir(exist_ok=True)
     shutil.move(str(d), str(dest))
     print(f"moved {d} -> {dest}")
@@ -89,9 +96,8 @@ PY
   ;;
 
 judge)
-  # root here, so the sandbox drops every program to nobody; the container has no network.
-  [ "$(id -u)" = 0 ] || { echo "judge must run as root inside the container"; exit 1; }
-  trap 'chown -R "$HOST_UID:$HOST_GID" /code/results' EXIT  # hand files back to your user
+  [ "$(id -u)" = 0 ] || { echo "judge must run as root (the sandbox drops programs to nobody)"; exit 1; }
+  trap 'chown -R "${HOST_UID:?}:${HOST_GID:?}" "$COLLAPSE_ROOT" || true' EXIT  # hand files back to your user
   runs="sban:qwen:base"
   for m in $REGIMES; do for s in $SUITES; do runs="$runs $s:$m:$RCKPT"; done; done
   for r in $runs; do
@@ -104,7 +110,7 @@ judge)
   for pair in "qwen.hwide/$RCKPT qwen.hnarrow/$RCKPT" "qwen/base qwen.hwide/$RCKPT" \
               "qwen/base qwen.hnarrow/$RCKPT" "qwen/base qwen/step-001119"; do
     set -- $pair
-    "$PY" /code/analysis/regime_bans.py --root /code/results --a "$1" --b "$2" >/dev/null
+    "$PY" "$CODE/analysis/regime_bans.py" --root "$COLLAPSE_ROOT" --a "$1" --b "$2" >/dev/null
   done
   say "judging done"
   ;;
