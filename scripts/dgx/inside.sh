@@ -1,20 +1,30 @@
 #!/usr/bin/env bash
 # Stages of the ban benchmark. Started by scripts/dgx/run.sh (inside the container, CODE=/code)
 # or scripts/wsl/run.sh (inside WSL, CODE=<the clone>); not meant to be run by hand.
-#   info | test | smoke | sample   GPU, as your user
-#   judge                          root (the sandbox drops every program to "nobody")
+#   info | test | smoke | train | sample   GPU, as your user
+#   judge                                  root (the sandbox drops every program to "nobody")
 # Needs COLLAPSE_ROOT (the results folder); CODE and PY default to the container's layout.
+# PART is the model family (qwen, the default, or deepseek). RUNS lists the regimes' checkpoints
+# as <model>/<ckpt>; for qwen it defaults to the Colab checkpoints (step-000528), for deepseek
+# run.sh passes the final checkpoint of each regime trained by the train stage.
 set -euo pipefail
 CODE=${CODE:-/code}
 PY=${PY:-python3}
 : "${COLLAPSE_ROOT:?COLLAPSE_ROOT must be set}"
 export PYTHONPATH=$CODE/src${PYTHONPATH:+:$PYTHONPATH}
-REGIMES="qwen.hwide qwen.hnarrow"
-RCKPT=step-000528
+PART=${PART:-qwen}
+case "$PART" in qwen|deepseek) ;; *) echo "PART must be qwen or deepseek, not $PART"; exit 2 ;; esac
+FAMILY=$PART
+REGIMES="$FAMILY.hwide $FAMILY.hnarrow"
+if [ "$FAMILY" = qwen ]; then RUNS=${RUNS:-qwen.hwide/step-000528 qwen.hnarrow/step-000528}; else RUNS=${RUNS:-}; fi
 SUITES="sban ctl-self ctl-neutral ctl-prefix sban-syn"
 say() { echo "[$(date '+%F %T')] $*"; }
 gpu_collapse() { "$PY" "$CODE/scripts/dgx/collapse_gpu.py" "$@"; }
 collapse() { "$PY" -m collapse.cli "$@"; }
+need_runs() {
+  set -- $RUNS
+  [ $# -eq 2 ] || { echo "the $FAMILY regimes are not all trained (found: ${RUNS:-none}); run the train stage first"; exit 1; }
+}
 
 case "${1:-}" in
 info)
@@ -36,21 +46,28 @@ test)
 
 smoke)
   # vLLM on this machine, on 3 tasks, in a throwaway root (never --limit/--n on the real root:
-  # finished tasks are skipped on resume, so a short run there would be kept)
+  # finished tasks are skipped on resume, so a short run there would be kept).
+  # Base, plus every regime checkpoint that exists yet.
   SM=${TMPDIR:-/tmp}/collapse_smoke_$(id -u)
   rm -rf "$SM" && mkdir -p "$SM" && cp -r "$COLLAPSE_ROOT/tasks" "$SM/"
-  env COLLAPSE_ROOT="$SM" "$PY" "$CODE/scripts/dgx/collapse_gpu.py" sample --suite sban --model qwen --ckpt base --limit 3 --n 4
-  env COLLAPSE_ROOT="$SM" "$PY" "$CODE/scripts/dgx/collapse_gpu.py" sample --suite sban --model qwen.hwide --ckpt "$RCKPT" --limit 3 --n 4
-  COLLAPSE_ROOT=$SM "$PY" - <<'PY'
+  runs="$FAMILY/base $RUNS"
+  for r in $runs; do
+    env COLLAPSE_ROOT="$SM" "$PY" "$CODE/scripts/dgx/collapse_gpu.py" sample --suite sban \
+      --model "${r%%/*}" --ckpt "${r#*/}" --limit 3 --n 4
+  done
+  COLLAPSE_ROOT=$SM SMOKE_RUNS="$runs" "$PY" - <<'PY'
 import json, os
 from pathlib import Path
 from collapse import prompts
 root = Path(os.environ["COLLAPSE_ROOT"])
 tasks = {t["task_id"]: t for t in map(json.loads, open(root / "tasks/sban.jsonl"))}
 bad = 0
-for run in ("qwen/base", "qwen.hwide/step-000528"):
+for run in os.environ["SMOKE_RUNS"].split():
     rows = [json.loads(l) for l in open(root / "runs/sban" / run / "greedy.jsonl")]
     ok = 0
+    # byte-level BPE shown raw ('Ġ' for a space, 'Ċ' for a newline): the DeepSeek
+    # tokenizer was decoded wrongly, as happened once on Colab
+    garbled = sum("Ġ" in r["text"] or "Ċ" in r["text"] for r in rows)
     for r in rows:
         code = prompts.program(tasks[r["task_id"]], r["text"]) or ""
         try:
@@ -58,9 +75,9 @@ for run in ("qwen/base", "qwen.hwide/step-000528"):
             ok += bool(code.strip())
         except SyntaxError:
             pass
-    print(f"{run}: {ok}/{len(rows)} greedy answers are Python that compiles")
+    print(f"{run}: {ok}/{len(rows)} greedy answers are Python that compiles, {garbled} garbled")
     print("  first answer:", rows[0]["text"][:300].replace("\n", "\n  "))
-    bad += ok < 2
+    bad += ok < 2 or garbled > 0
 print("prompt head:", prompts.messages(next(iter(tasks.values())))[0]["content"][:200])
 raise SystemExit("smoke test failed: answers are not Python programs" if bad else 0)
 PY
@@ -68,9 +85,27 @@ PY
   say "smoke test passed"
   ;;
 
+train)
+  # H-wide and H-narrow SFT from the released weights, with the data and settings the qwen
+  # regimes used (tasks/sft_hwide.jsonl, sft_hnarrow.jsonl; default.yaml sft). A run that was
+  # cut off resumes from its last checkpoint; a finished one is never trained again.
+  [ "$FAMILY" != qwen ] || { echo "the qwen regimes were trained on Colab; nothing to train"; exit 1; }
+  for m in $REGIMES; do
+    if c=$("$PY" "$CODE/scripts/dgx/final_ckpt.py" "${COLLAPSE_CKPT_ROOT:?}" "$m"); then
+      say "$m is trained: $c"
+      continue
+    fi
+    say "train $m on tasks/sft_${m#*.}.jsonl"
+    collapse sft --model "$m" --data "${m#*.}"
+  done
+  say "training done"
+  ;;
+
 sample)
-  # 1) qwen base on sban: 5 tasks hold 8 samples from an earlier smoke test. Move that run aside
-  #    (kept under results/_aside/, which git ignores) and sample it again in full.
+  need_runs
+  if [ "$FAMILY" = qwen ]; then
+  # qwen base on sban: 5 tasks hold 8 samples from an earlier smoke test. Move that run aside
+  # (kept under results/_aside/, which git ignores) and sample it again in full.
   "$PY" - <<'PY'
 import gzip, json, os, shutil, time
 from pathlib import Path
@@ -83,13 +118,21 @@ if s.exists() and any(len(json.loads(l)["texts"]) != 64 for l in gzip.open(s, "r
     shutil.move(str(d), str(dest))
     print(f"moved {d} -> {dest}")
 PY
-  say "sample sban qwen base"
-  gpu_collapse sample --suite sban --model qwen --ckpt base
-  # 2) kill check 2, ban leg: every ban suite and control on H-wide and H-narrow
-  for m in $REGIMES; do
+  fi
+  # 1) each regime without a ban (256 samples per task, then confidence scores); the qwen
+  #    regimes were done on Colab and are skipped
+  for r in $RUNS; do
+    say "sample py ${r%%/*} ${r#*/}"
+    gpu_collapse sample --suite py --model "${r%%/*}" --ckpt "${r#*/}"
+    say "score py ${r%%/*} ${r#*/}"
+    collapse score --suite py --model "${r%%/*}" --ckpt "${r#*/}"
+  done
+  # 2) kill check 2, ban leg: every ban suite and control on base and both regimes
+  #    (finished runs are skipped)
+  for r in "$FAMILY/base" $RUNS; do
     for s in $SUITES; do
-      say "sample $s $m $RCKPT"
-      gpu_collapse sample --suite "$s" --model "$m" --ckpt "$RCKPT"
+      say "sample $s ${r%%/*} ${r#*/}"
+      gpu_collapse sample --suite "$s" --model "${r%%/*}" --ckpt "${r#*/}"
     done
   done
   say "sampling done"
@@ -97,18 +140,26 @@ PY
 
 judge)
   [ "$(id -u)" = 0 ] || { echo "judge must run as root (the sandbox drops programs to nobody)"; exit 1; }
+  need_runs
   trap 'chown -R "${HOST_UID:?}:${HOST_GID:?}" "$COLLAPSE_ROOT" || true' EXIT  # hand files back to your user
-  runs="sban:qwen:base"
-  for m in $REGIMES; do for s in $SUITES; do runs="$runs $s:$m:$RCKPT"; done; done
-  for r in $runs; do
-    IFS=: read -r s m c <<<"$r"
-    say "judge $s $m $c"
-    collapse judge --suite "$s" --model "$m" --ckpt "$c"
-    collapse metrics --suite "$s" --model "$m" --ckpt "$c"
+  for r in $RUNS; do  # each regime without a ban, unless its metrics exist (the qwen ones do)
+    [ -f "$COLLAPSE_ROOT/runs/py/$r/metrics.json" ] && continue
+    say "judge py ${r%%/*} ${r#*/}"
+    collapse judge --suite py --model "${r%%/*}" --ckpt "${r#*/}"
+    collapse metrics --suite py --model "${r%%/*}" --ckpt "${r#*/}"
+  done
+  for r in "$FAMILY/base" $RUNS; do
+    for s in $SUITES; do
+      say "judge $s ${r%%/*} ${r#*/}"
+      collapse judge --suite "$s" --model "${r%%/*}" --ckpt "${r#*/}"
+      collapse metrics --suite "$s" --model "${r%%/*}" --ckpt "${r#*/}"
+    done
   done
   collapse report
-  for pair in "qwen.hwide/$RCKPT qwen.hnarrow/$RCKPT" "qwen/base qwen.hwide/$RCKPT" \
-              "qwen/base qwen.hnarrow/$RCKPT" "qwen/base qwen/step-001119"; do
+  set -- $RUNS
+  pairs=("$1 $2" "$FAMILY/base $1" "$FAMILY/base $2")
+  [ "$FAMILY" != qwen ] || pairs+=("qwen/base qwen/step-001119")
+  for pair in "${pairs[@]}"; do
     set -- $pair
     "$PY" "$CODE/analysis/regime_bans.py" --root "$COLLAPSE_ROOT" --a "$1" --b "$2" >/dev/null
   done
@@ -116,5 +167,5 @@ judge)
   ;;
 
 *)
-  echo "usage: inside.sh info|test|smoke|sample|judge"; exit 2 ;;
+  echo "usage: inside.sh info|test|smoke|train|sample|judge"; exit 2 ;;
 esac
