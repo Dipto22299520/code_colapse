@@ -141,8 +141,8 @@ def interp_plot(df: pd.DataFrame, out: Path):
         if len(pts) < 2:
             continue
         a, p, c = zip(*pts)
-        axes[0].plot(a, p, color=COLORS[i], lw=2, marker="o", ms=4, label=model)
-        axes[1].plot(a, c, color=COLORS[i], lw=2, marker="o", ms=4)
+        axes[0].plot(a, p, color=COLORS[i % len(COLORS)], lw=2, marker="o", ms=4, label=model)
+        axes[1].plot(a, c, color=COLORS[i % len(COLORS)], lw=2, marker="o", ms=4)
     _style(axes[0], "pass@1 (greedy)", "mixing ratio α (0 = base, 1 = tuned)")
     _style(axes[1], "human solutions covered", "mixing ratio α (0 = base, 1 = tuned)")
     axes[0].legend(frameon=False, fontsize=8)
