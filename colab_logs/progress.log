@@ -31,3 +31,6 @@
 [2026-12-22 08:15:12] pushed to colab-rest: Colab: ctl-neutral/qwen-cp/base
 [2026-12-22 08:15:13] CPU judge ctl-prefix/qwen-cp/base
 [2026-12-22 08:23:38] CPU metrics ctl-prefix/qwen-cp/base
+[2026-12-22 08:23:41] pushed to colab-rest: Colab: ctl-prefix/qwen-cp/base
+[2026-12-22 08:23:41] CPU judge sban-syn/qwen-cp/base
+[2026-12-22 08:30:18] CPU metrics sban-syn/qwen-cp/base
