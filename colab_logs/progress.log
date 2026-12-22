@@ -1,0 +1,21 @@
+[2026-12-22 07:32:41] installing vllm==0.34.0 (it brings its own torch; a few minutes)
+[2026-12-22 07:35:23] setup done
+[2026-12-22 07:35:26] GPU NVIDIA A100-SXM4-40GB (40960 MiB) | 12 CPUs | 81 GB RAM available | judging with 10 workers | PART=qwen deepseek
+[2026-12-22 07:35:26] finished runs will be pushed to the colab-rest branch
+[2026-12-22 07:35:26] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
+37 passed, 3 warnings in 71.47s (0:01:11)
+[2026-12-22 07:36:41] smoke test (downloads the Qwen and DeepSeek base models the first time)
+    sban/qwen-pt/base: 3/3 greedy answers compile
+    py/deepseek-pt/base: 3/3 greedy answers compile
+    scores: 3 tasks
+[2026-12-22 07:42:09] smoke test passed
+[2026-12-22 07:42:09] queue started in the background (pid 7037)
+[2026-12-22 07:42:11] GPU NVIDIA A100-SXM4-40GB (40960 MiB) | 12 CPUs | 81 GB RAM available | judging with 10 workers | PART=qwen deepseek
+[2026-12-22 07:42:11] finished runs will be pushed to the colab-rest branch
+[2026-12-22 07:42:13] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
+[2026-12-22 07:42:14] queue: 17 jobs (finished ones are skipped)
+[2026-12-22 07:42:14] GPU sample sban/qwen-cp/base (GPU_UTIL=0.85)
+[2026-12-22 07:46:40] GPU sample ctl-self/qwen-cp/base (GPU_UTIL=0.85)
+[2026-12-22 07:47:14] CPU judge sban/qwen-cp/base
+[2026-12-22 07:52:18] GPU sample ctl-neutral/qwen-cp/base (GPU_UTIL=0.85)
+[2026-12-22 07:54:37] CPU metrics sban/qwen-cp/base

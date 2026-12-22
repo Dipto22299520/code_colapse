@@ -1,0 +1,8 @@
+# Written by scripts/colab/run.sh for this runtime: NVIDIA A100-SXM4-40GB, 40960 MiB, 12 CPUs.
+# Only batching and parallelism change; nothing here changes what is computed.
+sampling:
+  max_num_seqs: 1024
+score:
+  batch_size: 32
+exec:
+  workers: 10
