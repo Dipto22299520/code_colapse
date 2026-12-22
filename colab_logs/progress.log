@@ -28,3 +28,6 @@
 [2026-12-22 08:05:04] CPU judge ctl-neutral/qwen-cp/base
 [2026-12-22 08:05:53] GPU sample py/deepseek-pt/base (GPU_UTIL=0.85)
 [2026-12-22 08:15:10] CPU metrics ctl-neutral/qwen-cp/base
+[2026-12-22 08:15:12] pushed to colab-rest: Colab: ctl-neutral/qwen-cp/base
+[2026-12-22 08:15:13] CPU judge ctl-prefix/qwen-cp/base
+[2026-12-22 08:23:38] CPU metrics ctl-prefix/qwen-cp/base
