@@ -34,3 +34,12 @@
 [2026-12-22 08:23:41] pushed to colab-rest: Colab: ctl-prefix/qwen-cp/base
 [2026-12-22 08:23:41] CPU judge sban-syn/qwen-cp/base
 [2026-12-22 08:30:18] CPU metrics sban-syn/qwen-cp/base
+[2026-12-22 08:30:21] pushed to colab-rest: Colab: sban-syn/qwen-cp/base
+[2026-12-22 08:48:37] GPU score py/deepseek-pt/base
+[2026-12-22 08:49:22] CPU judge py/deepseek-pt/base
+[2026-12-22 08:52:04] GPU sample py/deepseek-cp/base (GPU_UTIL=0.85)
+[2026-12-22 09:21:17] GPU score py/deepseek-cp/base
+[2026-12-22 09:24:13] GPU sample sban/deepseek-pt/base (GPU_UTIL=0.85)
+[2026-12-22 09:31:26] GPU sample ctl-self/deepseek-pt/base (GPU_UTIL=0.85)
+[2026-12-22 09:40:55] GPU sample ctl-neutral/deepseek-pt/base (GPU_UTIL=0.85)
+[2026-12-22 09:44:45] CPU metrics py/deepseek-pt/base
