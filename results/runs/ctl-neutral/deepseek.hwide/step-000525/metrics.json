@@ -1,0 +1,9 @@
+{
+ "n_tasks": 358,
+ "success": 0.0867667597765363,
+ "violated": 0.0,
+ "complied_failed": 0.9132332402234636,
+ "pass_ignoring_ban": 0.0867667597765363,
+ "compliance": 1.0,
+ "solved_any": 0.43854748603351956
+}

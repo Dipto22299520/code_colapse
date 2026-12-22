@@ -1,9 +1,9 @@
 # The plan v2 GPU jobs left after kill checks 1 and 2, as <suite>:<model>:<ckpt>.
-# Sourced by scripts/colab/run.sh and scripts/dgx/inside.sh, so every machine runs the same list.
+# Sourced by scripts/colab/run.sh. Already finished and not listed: the ban benchmark on qwen-pt
+# (RTX 5070 Ti) and on deepseek base (DGX Spark).
 #   rest_jobs [part ...]   part = qwen | deepseek | interp | all (default all)
-#     qwen      ban benchmark (sban, ctl-self, ctl-neutral, ctl-prefix, sban-syn) on qwen-pt, qwen-cp
-#     deepseek  py eval (n=256, scored) of deepseek-pt, deepseek-cp; ban benchmark on deepseek,
-#               deepseek-pt, deepseek-cp
+#     qwen      ban benchmark (sban, ctl-self, ctl-neutral, ctl-prefix, sban-syn) on qwen-cp
+#     deepseek  py eval (n=256, scored) of deepseek-pt, deepseek-cp; ban benchmark on both
 #     interp    py eval of H-narrow -> H-wide interpolations (alpha 0.25, 0.50, 0.75); needs the
 #               qwen.hwide and qwen.hnarrow step-000528 checkpoints
 # Parts can be split across machines: each job writes only its own runs/<suite>/<model>/<ckpt>.
@@ -15,11 +15,11 @@ rest_jobs() {
   for p in ${@:-all}; do
     case "$p" in qwen|deepseek|interp|all) ;; *) echo "unknown part: $p (qwen, deepseek, interp, all)" >&2; return 1 ;; esac
     if [ "$p" = qwen ] || [ "$p" = all ]; then
-      for m in qwen-pt qwen-cp; do for s in $REST_BAN; do out="$out $s:$m:base"; done; done
+      for s in $REST_BAN; do out="$out $s:qwen-cp:base"; done
     fi
     if [ "$p" = deepseek ] || [ "$p" = all ]; then
       out="$out py:deepseek-pt:base py:deepseek-cp:base"
-      for m in deepseek deepseek-pt deepseek-cp; do for s in $REST_BAN; do out="$out $s:$m:base"; done; done
+      for m in deepseek-pt deepseek-cp; do for s in $REST_BAN; do out="$out $s:$m:base"; done; done
     fi
     if [ "$p" = interp ] || [ "$p" = all ]; then out="$out $REST_INTERP"; fi
   done
