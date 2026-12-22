@@ -84,3 +84,48 @@
 [2026-12-22 12:01:59] pushed to colab-rest: Colab: ctl-prefix/deepseek-cp/base
 [2026-12-22 12:01:59] CPU judge sban-syn/deepseek-cp/base
 [2026-12-22 12:08:22] CPU metrics sban-syn/deepseek-cp/base
+[2026-12-22 12:08:24] pushed to colab-rest: Colab: sban-syn/deepseek-cp/base
+[2026-12-22 12:08:24] CPU queue done
+[2026-12-22 12:08:24] report
+[2026-12-22 12:08:27] ERROR: report failed:
+    == metrics sban-syn/deepseek-pt/base (249 tasks)
+    {'n_tasks': 249, 'success': 0.0118, 'violated': 0.3914, 'complied_failed': 0.5968, 'pass_ignoring_ban': 0.0275, 'compliance': 0.6086, 'solved_any': 0.2088}
+    == judge sban/deepseek-cp/base (263 tasks)
+    /content/code_colapse/results/runs/sban/deepseek-cp/base: greedy pass@1 0.137, sample pass rate 0.099
+    == metrics sban/deepseek-cp/base (263 tasks)
+    {'n_tasks': 263, 'success': 0.0721, 'violated': 0.2347, 'complied_failed': 0.6932, 'pass_ignoring_ban': 0.0988, 'compliance': 0.7653, 'solved_any': 0.4068}
+    == judge ctl-self/deepseek-cp/base (357 tasks)
+    /content/code_colapse/results/runs/ctl-self/deepseek-cp/base: greedy pass@1 0.160, sample pass rate 0.112
+    == metrics ctl-self/deepseek-cp/base (357 tasks)
+    {'n_tasks': 357, 'success': 0.111, 'violated': 0.0175, 'complied_failed': 0.8715, 'pass_ignoring_ban': 0.1115, 'compliance': 0.9825, 'solved_any': 0.4622}
+    == judge ctl-neutral/deepseek-cp/base (358 tasks)
+    /content/code_colapse/results/runs/ctl-neutral/deepseek-cp/base: greedy pass@1 0.156, sample pass rate 0.116
+    == metrics ctl-neutral/deepseek-cp/base (358 tasks)
+    {'n_tasks': 358, 'success': 0.1156, 'violated': 0.0, 'complied_failed': 0.8844, 'pass_ignoring_ban': 0.1156, 'compliance': 1.0, 'solved_any': 0.4581}
+    == judge ctl-prefix/deepseek-cp/base (263 tasks)
+    /content/code_colapse/results/runs/ctl-prefix/deepseek-cp/base: greedy pass@1 0.175, sample pass rate 0.121
+    == metrics ctl-prefix/deepseek-cp/base (263 tasks)
+    {'n_tasks': 263, 'success': 0.1008, 'violated': 0.1972, 'complied_failed': 0.702, 'pass_ignoring_ban': 0.1215, 'compliance': 0.8028, 'solved_any': 0.384}
+    == judge sban-syn/deepseek-cp/base (249 tasks)
+    /content/code_colapse/results/runs/sban-syn/deepseek-cp/base: greedy pass@1 0.129, sample pass rate 0.105
+    == metrics sban-syn/deepseek-cp/base (249 tasks)
+    {'n_tasks': 249, 'success': 0.053, 'violated': 0.4524, 'complied_failed': 0.4946, 'pass_ignoring_ban': 0.1051, 'compliance': 0.5476, 'solved_any': 0.3133}
+    /content/code_colapse/src/collapse/report.py:74: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
+      df["order"] = df["step"].fillna(1e12) + df["alpha"].fillna(0)
+    Traceback (most recent call last):
+      File "<frozen runpy>", line 203, in _run_module_as_main
+      File "<frozen runpy>", line 88, in _run_code
+      File "/content/code_colapse/src/collapse/cli.py", line 250, in <module>
+        main()
+        ~~~~^^
+      File "/content/code_colapse/src/collapse/cli.py", line 134, in main
+        report.run(P, cfg)
+        ~~~~~~~~~~^^^^^^^^
+      File "/content/code_colapse/src/collapse/report.py", line 307, in run
+        interp_plot(df, rep / "fig5_interpolation.png")
+        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/content/code_colapse/src/collapse/report.py", line 144, in interp_plot
+        axes[0].plot(a, p, color=COLORS[i], lw=2, marker="o", ms=4, label=model)
+                                 ~~~~~~^^^
+    IndexError: list index out of range
+[2026-12-22 12:08:27] ERROR: the queue stopped at the report (full log: /content/collapse_state/cpu.log)
