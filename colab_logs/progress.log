@@ -78,3 +78,6 @@
 [2026-12-22 11:44:24] pushed to colab-rest: Colab: ctl-self/deepseek-cp/base
 [2026-12-22 11:44:24] CPU judge ctl-neutral/deepseek-cp/base
 [2026-12-22 11:53:37] CPU metrics ctl-neutral/deepseek-cp/base
+[2026-12-22 11:53:40] pushed to colab-rest: Colab: ctl-neutral/deepseek-cp/base
+[2026-12-22 11:53:40] CPU judge ctl-prefix/deepseek-cp/base
+[2026-12-22 12:01:56] CPU metrics ctl-prefix/deepseek-cp/base
