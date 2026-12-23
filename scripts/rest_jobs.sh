@@ -23,8 +23,20 @@ REST_INTERP="py:qwen.hwide:interp-0.25 py:qwen.hwide:interp-0.50 py:qwen.hwide:i
 rest_jobs() {
   local p m s out=""
   for p in ${@:-all}; do
-    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra) ;;
-      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra)" >&2; return 1 ;; esac
+    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra|l4a|l4b|l4c) ;;
+      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra, l4a, l4b, l4c)" >&2; return 1 ;; esac
+    # The same 28 jobs as ladder + ladder2 + extra, split over three L4 runtimes so that no run is
+    # shared (use these three OR the three parts above, never both). Most useful jobs first.
+    if [ "$p" = l4a ]; then
+      for s in free sban $NEW_WORDINGS sban-syn ctl-self; do out="$out $s:qwen7b:base"; done
+      out="$out free:qwen14b:base sban:qwen14b:base"
+    fi
+    if [ "$p" = l4b ]; then for s in free sban sban-syn ctl-self; do out="$out $s:deepseek7b:base"; done; fi
+    if [ "$p" = l4c ]; then
+      for m in qwen3b qwen05 phi4mini qwen3n4b; do for s in free sban; do out="$out $s:$m:base"; done; done
+      for m in qwen3b qwen05; do for s in sban-syn ctl-self; do out="$out $s:$m:base"; done; done
+      for s in $NEW_WORDINGS; do out="$out $s:deepseek7b:base"; done
+    fi
     if [ "$p" = wording ]; then for m in qwen deepseek; do for s in $NEW_WORDINGS; do out="$out $s:$m:base"; done; done; fi
     if [ "$p" = ladder ]; then
       for m in $NEW_LADDER; do for s in free sban; do out="$out $s:$m:base"; done; done
