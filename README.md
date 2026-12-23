@@ -1,8 +1,29 @@
-# Calibration is blind to collapse in small code models
+# Solution diversity and "do not use X" in small code models
 
-Code for the ACL 2027 submission described in [plan.md](plan.md). Everything runs from
-[notebooks/colab_run.ipynb](notebooks/colab_run.ipynb) on a Colab A100. Each step can be resumed
-and skips work that is already done.
+**New here? Read [PROJECT_HISTORY.md](PROJECT_HISTORY.md) first.** It explains the aim, the results, the
+verdict on each claim, the weak points and what is still open. This README is the technical manual.
+The current plan is [newplan.md](newplan.md); [plan.md](plan.md) is the abandoned first version.
+
+All planned model runs are finished and their raw outputs are in `results/`, so every analysis below can
+be repeated without a GPU. Model checkpoints are not in the repository.
+
+## Repeat the analyses (CPU, Linux or WSL2)
+
+```bash
+pip install -e ".[dev]" scipy
+python analysis/ban_regression.py --root results      # does diversity predict success under a ban?
+python analysis/ban_calibration.py --root results     # confidence under a ban (add --tuned for tuned Qwen)
+python analysis/review_checks.py --root results       # checks after the outside review; run ban_regression first
+python analysis/regime_bans.py --root results --a qwen.hwide/step-000528 --b qwen.hnarrow/step-000528
+```
+
+Each rewrites its summary in `results/analysis/`. **Safety:** the samples are untrusted, model-written
+programs. The commands above only parse them. Anything that runs them (`collapse judge`, `collapse eval`)
+must go through the sandbox, started as root on Linux or WSL2, or in a container. Do not set
+`COLLAPSE_ROOT` when running `pytest`.
+
+The sections below describe the full pipeline. The latest Colab runner is
+[notebooks/colab_rest.ipynb](notebooks/colab_rest.ipynb). Each step can be resumed and skips finished work.
 
 ## Quick start (Colab)
 
@@ -15,7 +36,7 @@ On any machine:
 ```bash
 pip install -e ".[dev]"            # CPU parts + tests
 pip install vllm                   # GPU sampling
-pytest -q                          # 35 tests; test_gpu_path and one test_mech test need torch
+pytest -q                          # 37 tests; test_gpu_path and one test_mech test need torch
 collapse --help
 ```
 
@@ -159,13 +180,15 @@ rounds) are not written yet.
 
 **Cut from plan v2:** RL (GRPO) and the scale models (0.5B–7B).
 
-**Not implemented:** DivSFT, the mixed-effects regression (piece 3), calibration under
-constraint (piece 4), and piece 6 steps 1–4.
+**Outside the package, in [analysis/](analysis/):** the mixed-effects regression (piece 3), calibration under
+constraint (piece 4) and the checks after the outside review.
+
+**Not implemented:** DivSFT and piece 6 steps 1–4.
 
 ## Choices worth checking as a team
 
-- **SFT data is human CodeNet solutions** (1,500 training problems × 4 solutions from
-  different users). Problems whose statements near-duplicate an eval problem are excluded,
+- **SFT data is human CodeNet solutions** (748 training problems × up to 8 solutions
+  from different users, 5,968 examples; the plans say 1,500 × 4, which is not what was used). Problems whose statements near-duplicate an eval problem are excluded,
   since AtCoder reuses problems. To test a different source, such as rejection-sampled
   self-generated solutions, point `sft.data` at another jsonl with the same format.
 - **SQL control uses BIRD dev, split by database** (5 databases for SFT, 6 for eval), because
@@ -184,7 +207,7 @@ constraint (piece 4), and piece 6 steps 1–4.
   `sample_info.json`.
 - Judging: up to about 400k program runs per checkpoint before deduplication, on the
   runtime's CPUs.
-- SFT: about 1.1k optimizer steps per model, with fp32 master weights; about 30 GB of GPU
+- SFT: 1,119 optimizer steps for the first set, about 525 for H-wide or H-narrow, with fp32 master weights; about 30 GB of GPU
   memory for the 1.5B model.
 - Checkpoints are 2.5–3 GB each in bf16, which is about 25 GB per model with interpolations.
   Once a step checkpoint has been evaluated, its weights can be deleted; keep `base` runs and
@@ -209,5 +232,5 @@ src/collapse/
   calibration.py    ECE, Brier, pass@k, temperature scaling
   analyze.py        per-run metrics, human baseline, ban tasks, hand-check sheet
   report.py         tables, statistics, figures
-tests/              22 tests; fixtures are real CodeNet problem pages
+tests/              37 tests; fixtures are real CodeNet problem pages
 ```

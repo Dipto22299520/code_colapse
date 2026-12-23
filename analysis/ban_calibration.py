@@ -17,6 +17,9 @@ Averages over conditions weigh each condition equally. Intervals: 95% bootstrap 
 same resampled tasks in every condition.
 
   python analysis/ban_calibration.py --root <COLLAPSE_ROOT> [--procs 12] [--boot 1000]
+      released models (*/base) -> summary.{md,json}
+  python analysis/ban_calibration.py --root <COLLAPSE_ROOT> --tuned
+      Qwen and its three tuned checkpoints, with paired contrasts -> summary_tuned.{md,json}
 CPU only (numpy). Reads tasks/, runs/ and analysis/ban_calibration/scores/.
 """
 import argparse
@@ -237,6 +240,33 @@ def sec_logit(s, conds, reps):
     return {"n_pairs": int(A["b_ok"].size), **dict(zip(["pass rate", "confidence without", "confidence change"], boot(f, len(A["ids"]), min(reps, 500))))}
 
 
+def sec_contrast(s, conds, reps, pairs):
+    """a minus b on the same tasks: level under s, change from no constraint, and (for the bans)
+    change beyond ctl-self."""
+    D, j = G["D"], G["j1"]
+    ids = sorted(D[(s, conds[0])])
+    if s.startswith("sban"):
+        ids_c = [t for t in ids if t in D[("ctl-self", conds[0])]]
+    get = lambda x, k, I: np.array([[D[(x, c)][t][k][j] if k == "tok" else D[(x, c)][t][k] for c in conds] for t in I], float)
+    ix = [(conds.index(a), conds.index(b)) for a, b in pairs]
+    d = lambda v: np.array([v[a] - v[b] for a, b in ix])
+    U, B, uo, bo = get("py", "tok", ids), get(s, "tok", ids), get("py", "ok", ids), get(s, "ok", ids)
+
+    def f(i):
+        eu, eb = (np.array([ece(X[i, c], y[i, c]) for c in range(len(conds))]) for X, y in ((U, uo), (B, bo)))
+        return np.concatenate([d(U[i].mean(0)), d(B[i].mean(0)), d((B - U)[i].mean(0)), d(uo[i].mean(0)), d(bo[i].mean(0)),
+                               d((bo - uo)[i].mean(0)), d(eb - eu)])
+    r = boot(f, len(ids), reps)
+    keys = ["conf_u", "conf_b", "d_conf", "ok_u", "ok_b", "d_ok", "d_ece"]
+    out = {f"{a} - {b}": {k: r[m * len(pairs) + q] for m, k in enumerate(keys)} for q, (a, b) in enumerate(pairs)}
+    if s.startswith("sban"):
+        E = [get(s, k, ids_c) - get("ctl-self", k, ids_c) for k in ("tok", "ok")]
+        r = boot(lambda i: np.concatenate([d(e[i].mean(0)) for e in E]), len(ids_c), reps)
+        for q, (a, b) in enumerate(pairs):
+            out[f"{a} - {b}"] |= {"x_conf": r[q], "x_ok": r[len(pairs) + q]}
+    return {"n": len(ids), **out}
+
+
 G = {}
 
 
@@ -253,12 +283,17 @@ def main():
     ap.add_argument("--root", type=Path, required=True)
     ap.add_argument("--procs", type=int, default=12)
     ap.add_argument("--boot", type=int, default=1000)
+    ap.add_argument("--tuned", action="store_true", help="Qwen and its tuned checkpoints instead of the released models")
     a = ap.parse_args()
     t0 = time.time()
     out = a.root / "analysis/ban_calibration"
     allc = sorted(f"{p.parts[-3]}/{p.parts[-2]}" for p in (a.root / "runs/sban").glob("*/*/judged.jsonl.gz"))
     allc = [c for c in allc if (a.root / "runs/py" / c / "judged.jsonl.gz").exists()]
     conds = [c for c in allc if (out / "scores" / f"sban__{c.replace('/', '__')}.jsonl.gz").exists()]
+    tuned = ["qwen/base", "qwen/step-001119", "qwen.hwide/step-000528", "qwen.hnarrow/step-000528"]
+    conds = [c for c in tuned if c in conds] if a.tuned else [c for c in conds if c.endswith("/base")]
+    pairs = [(tuned[2], tuned[3]), (tuned[1], tuned[0]), (tuned[2], tuned[0]), (tuned[3], tuned[0])] if a.tuned else []
+    name = "summary_tuned" if a.tuned else "summary"
     temps = [0.5, 0.67, 0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0, 3.0, 4.0, 6.0, 8.0]
     with mp.Pool(a.procs) as pool:
         D = {k: v for k, v in pool.imap_unordered(_load, [(a.root, s, c) for s in ("py",) + SUITES for c in allc]) if v}
@@ -270,10 +305,12 @@ def main():
         J += [(f"predict:{s}:{'solved' if q else 'all'}:{'conf' if cf else 'agree11'}",
                dict(s=s, conds=conds if cf else allc, reps=a.boot, solved=q, conf=cf)) for q in (True, False) for cf in (True, False)]
     J += [(f"excess:{s}:{c}", dict(s=s, conds=conds, reps=a.boot, control=c)) for s in ("sban", "sban-syn") for c in ("ctl-self", "ctl-neutral")]
+    if pairs:
+        J += [(f"contrast:{s}", dict(s=s, conds=conds, reps=a.boot, pairs=pairs)) for s in SUITES]
     with mp.Pool(a.procs, _init, ({"D": D, "temps": temps, "j1": temps.index(1.0)},)) as pool:
         R = dict(pool.imap_unordered(section, J))
     R["conditions"], R["conditions_agreement"] = conds, allc
-    (out / "summary.json").write_text(json.dumps(R, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
+    (out / f"{name}.json").write_text(json.dumps(R, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
     L = ["# Piece 4: calibration under a constraint", "",
          f"Token confidence for {len(conds)} conditions: {', '.join(conds)}. Agreement also for all {len(allc)}. "
@@ -327,7 +364,17 @@ def main():
     for s in SUITES:
         x = R[f"logit:{s}"]
         L.append(f"| {s} | {x['n_pairs']} | " + " | ".join(fmt(x[k], star=True) for k in ("pass rate", "confidence without", "confidence change")) + " |")
-    (out / "summary.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
+    if pairs:
+        L += ["", "## Contrasts between checkpoints (same tasks)", "",
+              "change = with minus without the constraint; beyond = that change minus the one under ctl-self. The last four columns are differences of changes.", "",
+              "| suite | contrast | success without | success with | confidence with | change in success | change in confidence | change in ECE (tok) | beyond ctl-self: success; confidence |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for s in SUITES:
+            for a_, b_ in pairs:
+                x = R[f"contrast:{s}"][f"{a_} - {b_}"]
+                bey = f"{fmt(x['x_ok'], star=True)}; {fmt(x['x_conf'], star=True)}" if "x_ok" in x else ""
+                L.append(f"| {s} | {a_} - {b_} | " + " | ".join(fmt(x[k], star=True) for k in ("ok_u", "ok_b", "conf_b", "d_ok", "d_conf", "d_ece")) + f" | {bey} |")
+    (out / f"{name}.md").write_text("\n".join(L) + "\n", encoding="utf-8", newline="\n")
     print(f"written to {out} ({time.time() - t0:.0f} s)")
 
 
