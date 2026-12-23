@@ -28,7 +28,7 @@ class Generator:
         if self.backend == "vllm":
             from vllm import LLM
 
-            self.llm = LLM(model=weights, dtype="bfloat16", seed=self.S.seed,
+            self.llm = LLM(model=weights, dtype="auto" if "awq" in weights.lower() else "bfloat16", seed=self.S.seed,
                            max_model_len=self.S.max_model_len, gpu_memory_utilization=0.88,
                            enable_prefix_caching=True, max_num_seqs=self.S.get("max_num_seqs", 256))
             # vLLM's own detokenizer garbles byte-level BPE (DeepSeek, Llama) under

@@ -227,6 +227,22 @@ def shared_ban_tasks(tasks: list[dict], humans_path: Path, cfg) -> dict[str, lis
     return out
 
 
+def wording_tasks(eval_tasks: list[dict], sban: list[dict], sban_syn: list[dict]) -> dict[str, list[dict]]:
+    """The ban-following suites, built from the shared bans so that every ban stays the same.
+
+      free         every problem that has a ban in either tier, with no ban in the prompt: a model's
+                   own baseline for "correct and free of the banned feature"
+      sban-end     the sban ban stated after the problem statement
+      sban-strong  the sban ban stated as a hard requirement
+      sban-sys     the sban ban stated in the system message
+    """
+    ids = {t["task_id"] for t in sban} | {t["task_id"] for t in sban_syn}
+    out = {"free": [t for t in eval_tasks if t["task_id"] in ids]}
+    for suite, place in (("sban-end", "end"), ("sban-strong", "strong"), ("sban-sys", "system")):
+        out[suite] = [t | {"ban": t["ban"] | {"place": place}} for t in sban]
+    return out
+
+
 def _prefix(solutions: list[tuple[str, set]], feature: str, frac: float) -> str | None:
     """First lines of a human solution that avoids `feature`: one with the most common approach
     among the avoiders. At least 2 lines, never the whole program."""

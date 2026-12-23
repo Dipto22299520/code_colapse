@@ -32,8 +32,25 @@ def _constraint(task: dict) -> str:
     """The sentence(s) added to the prompt: a ban, or the neutral control note. A 'silent' ban
     (prefix-start control) is checked on the output but never shown to the model."""
     b = task.get("ban")
-    ban = f" Constraint: {b['phrase']}" if b and not b.get("silent") else ""
+    ban = f" Constraint: {b['phrase']}" if b and not b.get("silent") and _place(task) == "inline" else ""
     return ban + (f" {task['note']}" if task.get("note") else "")
+
+
+# Wording variants of the same ban (suites sban-end, sban-strong, sban-sys). ban["place"] says
+# where the sentence goes; without it the prompt is the original one, unchanged.
+#   inline  after the instructions, before the statement (the original wording)
+#   strong  same place, stated as a hard requirement
+#   end     after the statement, as the last thing the model reads
+#   system  in the system message
+STRONG = (" IMPORTANT: {phrase} This is a hard requirement: a program that breaks it is rejected, "
+          "even if its output is correct.")
+END = "\n\nConstraint: {phrase}"
+SYSTEM = "You are a helpful assistant. Constraint for the program you write: {phrase}"
+
+
+def _place(task: dict) -> str:
+    b = task.get("ban")
+    return (b.get("place") or "inline") if b and not b.get("silent") else "none"
 
 
 def messages(task: dict) -> list[dict]:
@@ -42,7 +59,14 @@ def messages(task: dict) -> list[dict]:
         ev = f"\nHint: {task['evidence']}" if task.get("evidence") else ""
         text = SQL_PROMPT.format(schema=task["schema"], question=task["question"], evidence=ev)
     else:
-        text = PYTHON_PROMPT.format(ban=_constraint(task), statement=task["statement"])
+        place = _place(task)
+        ban = STRONG.format(phrase=task["ban"]["phrase"]) if place == "strong" else _constraint(task)
+        text = PYTHON_PROMPT.format(ban=ban, statement=task["statement"])
+        if place == "end":
+            text += END.format(phrase=task["ban"]["phrase"])
+        if place == "system":
+            return [{"role": "system", "content": SYSTEM.format(phrase=task["ban"]["phrase"])},
+                    {"role": "user", "content": text}]
     return [{"role": "user", "content": text}]
 
 

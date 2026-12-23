@@ -2,7 +2,7 @@
 
 Data      ingest-codenet  build-tasks  build-bird  hand-check  build-regimes  self-data
 GPU       sample  score  sft  interpolate
-CPU       judge  metrics  human  ban-tasks  shared-bans  report
+CPU       judge  metrics  human  ban-tasks  shared-bans  wording-tasks  report
 Combined  eval   (sample + judge + score + metrics for one or more checkpoints)
 """
 from __future__ import annotations
@@ -13,7 +13,10 @@ import sys
 from . import config
 from .io import read_jsonl, write_jsonl
 
-SHARED = ("sban", "sban-syn", "ctl-self", "ctl-neutral", "ctl-prefix")  # plan v2: same tasks for every model
+SHARED = ("sban", "sban-syn", "ctl-self", "ctl-neutral", "ctl-prefix",  # plan v2: same tasks for every model
+          # 24 Dec: the ban-following runs. free = the ban problems with no ban (each model's own
+          # baseline); the other three state the sban ban in a different place or wording.
+          "free", "sban-end", "sban-strong", "sban-sys")
 # Suites sampled from the py checkpoints: a changed prompt, or the training problems ("train",
 # used to collect a model's own correct solutions).
 BAN_SUITES = ("ban",) + SHARED + ("train",)
@@ -128,6 +131,13 @@ def main(argv=None):
             mix = Counter(r["ban"]["feature"] for r in rows if r.get("ban")).most_common()
             print(f"{suite}: {len(rows)} tasks", mix)
         return
+    if step == "wording-tasks":
+        from .analyze import wording_tasks
+
+        for suite, rows in wording_tasks(_tasks(P, "py"), _tasks(P, "sban"), _tasks(P, "sban-syn")).items():
+            write_jsonl(P.tasks / f"{suite}.jsonl", rows)
+            print(f"{suite}: {len(rows)} tasks")
+        return
     if step == "report":
         from . import report
 
@@ -191,7 +201,8 @@ def main(argv=None):
     for ckpt in _ckpts(P, a.suite, a.model, a.ckpt):
         tasks = _tasks(P, a.suite, a.model)[: a.limit]
         run_dir = P.run(a.suite, a.model, ckpt)
-        n = a.n or (cfg.cost.n if a.suite == "ban" else cfg.ban.n if a.suite in SHARED
+        n = a.n or (cfg.cost.n if a.suite == "ban" else cfg.ban.free_n if a.suite == "free"
+                    else cfg.ban.n if a.suite in SHARED
                     else cfg.regimes.self_n if a.suite == "train" else None)
         style = config.style(cfg, a.model)
         for stage in stages:

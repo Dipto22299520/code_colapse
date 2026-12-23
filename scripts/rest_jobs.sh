@@ -8,12 +8,30 @@
 #               qwen.hwide and qwen.hnarrow step-000528 checkpoints
 # Parts can be split across machines: each job writes only its own runs/<suite>/<model>/<ckpt>.
 REST_BAN="sban ctl-self ctl-neutral ctl-prefix sban-syn"
+# 24 Dec, ban-following runs (not part of "all"; each part is ordered so that a stopped queue is
+# still useful):
+#     wording   the three other ban wordings on the two released 1.5B models (6 jobs, small)
+#     ladder    no-ban baseline + approach bans + syntax bans + self-evident control on larger
+#               released models: Qwen2.5-Coder 7B, 3B, 0.5B and DeepSeek-Coder 6.7B (16 jobs)
+#     ladder2   the three other wordings on the 7B models (6 jobs)
+#     extra     baseline + approach bans on Phi-4-mini, Qwen3-4B and Qwen2.5-Coder-14B (4-bit) (6 jobs)
+NEW_WORDINGS="sban-end sban-strong sban-sys"
+NEW_LADDER="qwen7b deepseek7b qwen3b qwen05"
+NEW_EXTRA="phi4mini qwen3n4b qwen14b"
 REST_INTERP="py:qwen.hwide:interp-0.25 py:qwen.hwide:interp-0.50 py:qwen.hwide:interp-0.75"
 
 rest_jobs() {
   local p m s out=""
   for p in ${@:-all}; do
-    case "$p" in qwen|deepseek|interp|all) ;; *) echo "unknown part: $p (qwen, deepseek, interp, all)" >&2; return 1 ;; esac
+    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra) ;;
+      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra)" >&2; return 1 ;; esac
+    if [ "$p" = wording ]; then for m in qwen deepseek; do for s in $NEW_WORDINGS; do out="$out $s:$m:base"; done; done; fi
+    if [ "$p" = ladder ]; then
+      for m in $NEW_LADDER; do for s in free sban; do out="$out $s:$m:base"; done; done
+      for m in $NEW_LADDER; do for s in sban-syn ctl-self; do out="$out $s:$m:base"; done; done
+    fi
+    if [ "$p" = ladder2 ]; then for m in qwen7b deepseek7b; do for s in $NEW_WORDINGS; do out="$out $s:$m:base"; done; done; fi
+    if [ "$p" = extra ]; then for m in $NEW_EXTRA; do for s in free sban; do out="$out $s:$m:base"; done; done; fi
     if [ "$p" = qwen ] || [ "$p" = all ]; then
       for s in $REST_BAN; do out="$out $s:qwen-cp:base"; done
     fi

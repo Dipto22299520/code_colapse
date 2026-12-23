@@ -15,6 +15,14 @@ models:
   qwen-cp: Qwen/Qwen2.5-Coder-1.5B-Instruct
   deepseek-cp: deepseek-ai/deepseek-coder-1.3b-instruct
   # (scale models 0.5B-7B were cut from plan v2 on 15 Nov to pay for the new piece 6)
+  # 24 Dec, ban-following runs: a size ladder of released instruct models, all with the chat prompt
+  qwen05: Qwen/Qwen2.5-Coder-0.5B-Instruct
+  qwen3b: Qwen/Qwen2.5-Coder-3B-Instruct
+  qwen7b: Qwen/Qwen2.5-Coder-7B-Instruct
+  qwen14b: Qwen/Qwen2.5-Coder-14B-Instruct-AWQ     # 4-bit: the full weights do not fit a 24 GB card
+  deepseek7b: deepseek-ai/deepseek-coder-6.7b-instruct
+  phi4mini: microsoft/Phi-4-mini-instruct          # newer general models, not code-specific
+  qwen3n4b: Qwen/Qwen3-4B-Instruct-2507
 
 # Model keys that get the completion prompt instead of the chat prompt.
 completion: [qwen-pt, deepseek-pt, qwen-cp, deepseek-cp]
@@ -99,6 +107,7 @@ cost:
 
 ban:                       # plan v2 shared bans (suites sban, sban-syn, ctl-self, ctl-neutral)
   n: 64                    # samples per task per condition
+  free_n: 128              # samples per task in the "free" suite (the no-ban baseline of the new models)
   min_human_use: 0.30      # the banned feature is used by at least this share of human solutions
   min_human_avoid: 0.20    # and avoided by at least this share (the task is solvable without it)
   neutral: "Make sure the program handles the input format exactly as described."
