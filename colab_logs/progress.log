@@ -31,3 +31,7 @@
 [2026-12-23 15:19:53] GPU sample sban-strong/deepseek/base (GPU_UTIL=0.85)
 [2026-12-23 15:20:28] CPU judge sban-end/deepseek/base
 [2026-12-23 15:28:34] CPU metrics sban-end/deepseek/base
+[2026-12-23 15:28:38] pushed to colab-inertia: Colab: sban-end/deepseek/base
+[2026-12-23 16:02:31] GPU sample sban-sys/deepseek/base (GPU_UTIL=0.85)
+[2026-12-23 16:02:39] CPU judge sban-strong/deepseek/base
+[2026-12-23 16:10:19] CPU metrics sban-strong/deepseek/base
