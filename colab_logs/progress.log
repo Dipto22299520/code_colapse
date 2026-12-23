@@ -1,131 +1,21 @@
-[2026-12-22 07:32:41] installing vllm==0.34.0 (it brings its own torch; a few minutes)
-[2026-12-22 07:35:23] setup done
-[2026-12-22 07:35:26] GPU NVIDIA A100-SXM4-40GB (40960 MiB) | 12 CPUs | 81 GB RAM available | judging with 10 workers | PART=qwen deepseek
-[2026-12-22 07:35:26] finished runs will be pushed to the colab-rest branch
-[2026-12-22 07:35:26] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
-37 passed, 3 warnings in 71.47s (0:01:11)
-[2026-12-22 07:36:41] smoke test (downloads the Qwen and DeepSeek base models the first time)
+[2026-12-23 13:43:18] installing vllm==0.34.0 (it brings its own torch; a few minutes)
+[2026-12-23 13:45:52] setup done
+[2026-12-23 13:45:55] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=wording ladder ladder2 extra
+[2026-12-23 13:45:55] finished runs will be pushed to the colab-inertia branch
+[2026-12-23 13:45:55] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
+37 passed, 3 warnings in 74.53s (0:01:14)
+[2026-12-23 13:47:13] smoke test (downloads the Qwen and DeepSeek base models the first time)
     sban/qwen-pt/base: 3/3 greedy answers compile
     py/deepseek-pt/base: 3/3 greedy answers compile
     scores: 3 tasks
-[2026-12-22 07:42:09] smoke test passed
-[2026-12-22 07:42:09] queue started in the background (pid 7037)
-[2026-12-22 07:42:11] GPU NVIDIA A100-SXM4-40GB (40960 MiB) | 12 CPUs | 81 GB RAM available | judging with 10 workers | PART=qwen deepseek
-[2026-12-22 07:42:11] finished runs will be pushed to the colab-rest branch
-[2026-12-22 07:42:13] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
-[2026-12-22 07:42:14] queue: 17 jobs (finished ones are skipped)
-[2026-12-22 07:42:14] GPU sample sban/qwen-cp/base (GPU_UTIL=0.85)
-[2026-12-22 07:46:40] GPU sample ctl-self/qwen-cp/base (GPU_UTIL=0.85)
-[2026-12-22 07:47:14] CPU judge sban/qwen-cp/base
-[2026-12-22 07:52:18] GPU sample ctl-neutral/qwen-cp/base (GPU_UTIL=0.85)
-[2026-12-22 07:54:37] CPU metrics sban/qwen-cp/base
-[2026-12-22 07:54:40] pushed to colab-rest: Colab: sban/qwen-cp/base
-[2026-12-22 07:54:40] CPU judge ctl-self/qwen-cp/base
-[2026-12-22 07:57:48] GPU sample ctl-prefix/qwen-cp/base (GPU_UTIL=0.85)
-[2026-12-22 08:01:36] GPU sample sban-syn/qwen-cp/base (GPU_UTIL=0.85)
-[2026-12-22 08:05:01] CPU metrics ctl-self/qwen-cp/base
-[2026-12-22 08:05:04] pushed to colab-rest: Colab: ctl-self/qwen-cp/base
-[2026-12-22 08:05:04] CPU judge ctl-neutral/qwen-cp/base
-[2026-12-22 08:05:53] GPU sample py/deepseek-pt/base (GPU_UTIL=0.85)
-[2026-12-22 08:15:10] CPU metrics ctl-neutral/qwen-cp/base
-[2026-12-22 08:15:12] pushed to colab-rest: Colab: ctl-neutral/qwen-cp/base
-[2026-12-22 08:15:13] CPU judge ctl-prefix/qwen-cp/base
-[2026-12-22 08:23:38] CPU metrics ctl-prefix/qwen-cp/base
-[2026-12-22 08:23:41] pushed to colab-rest: Colab: ctl-prefix/qwen-cp/base
-[2026-12-22 08:23:41] CPU judge sban-syn/qwen-cp/base
-[2026-12-22 08:30:18] CPU metrics sban-syn/qwen-cp/base
-[2026-12-22 08:30:21] pushed to colab-rest: Colab: sban-syn/qwen-cp/base
-[2026-12-22 08:48:37] GPU score py/deepseek-pt/base
-[2026-12-22 08:49:22] CPU judge py/deepseek-pt/base
-[2026-12-22 08:52:04] GPU sample py/deepseek-cp/base (GPU_UTIL=0.85)
-[2026-12-22 09:21:17] GPU score py/deepseek-cp/base
-[2026-12-22 09:24:13] GPU sample sban/deepseek-pt/base (GPU_UTIL=0.85)
-[2026-12-22 09:31:26] GPU sample ctl-self/deepseek-pt/base (GPU_UTIL=0.85)
-[2026-12-22 09:40:55] GPU sample ctl-neutral/deepseek-pt/base (GPU_UTIL=0.85)
-[2026-12-22 09:44:45] CPU metrics py/deepseek-pt/base
-[2026-12-22 09:46:53] pushed to colab-rest: Colab: py/deepseek-pt/base
-[2026-12-22 09:46:54] CPU judge py/deepseek-cp/base
-[2026-12-22 09:50:14] GPU sample ctl-prefix/deepseek-pt/base (GPU_UTIL=0.85)
-[2026-12-22 09:55:41] GPU sample sban-syn/deepseek-pt/base (GPU_UTIL=0.85)
-[2026-12-22 10:02:42] GPU sample sban/deepseek-cp/base (GPU_UTIL=0.85)
-[2026-12-22 10:08:05] GPU sample ctl-self/deepseek-cp/base (GPU_UTIL=0.85)
-[2026-12-22 10:14:53] GPU sample ctl-neutral/deepseek-cp/base (GPU_UTIL=0.85)
-[2026-12-22 10:21:28] GPU sample ctl-prefix/deepseek-cp/base (GPU_UTIL=0.85)
-[2026-12-22 10:25:52] GPU sample sban-syn/deepseek-cp/base (GPU_UTIL=0.85)
-[2026-12-22 10:30:57] GPU queue done
-[2026-12-22 10:44:22] CPU metrics py/deepseek-cp/base
-[2026-12-22 10:46:32] pushed to colab-rest: Colab: py/deepseek-cp/base
-[2026-12-22 10:46:32] CPU judge sban/deepseek-pt/base
-[2026-12-22 10:52:59] CPU metrics sban/deepseek-pt/base
-[2026-12-22 10:53:01] pushed to colab-rest: Colab: sban/deepseek-pt/base
-[2026-12-22 10:53:02] CPU judge ctl-self/deepseek-pt/base
-[2026-12-22 11:02:16] CPU metrics ctl-self/deepseek-pt/base
-[2026-12-22 11:02:18] pushed to colab-rest: Colab: ctl-self/deepseek-pt/base
-[2026-12-22 11:02:19] CPU judge ctl-neutral/deepseek-pt/base
-[2026-12-22 11:11:02] CPU metrics ctl-neutral/deepseek-pt/base
-[2026-12-22 11:11:05] pushed to colab-rest: Colab: ctl-neutral/deepseek-pt/base
-[2026-12-22 11:11:05] CPU judge ctl-prefix/deepseek-pt/base
-[2026-12-22 11:20:08] CPU metrics ctl-prefix/deepseek-pt/base
-[2026-12-22 11:20:11] pushed to colab-rest: Colab: ctl-prefix/deepseek-pt/base
-[2026-12-22 11:20:11] CPU judge sban-syn/deepseek-pt/base
-[2026-12-22 11:26:20] CPU metrics sban-syn/deepseek-pt/base
-[2026-12-22 11:26:23] pushed to colab-rest: Colab: sban-syn/deepseek-pt/base
-[2026-12-22 11:26:23] CPU judge sban/deepseek-cp/base
-[2026-12-22 11:34:13] CPU metrics sban/deepseek-cp/base
-[2026-12-22 11:34:15] pushed to colab-rest: Colab: sban/deepseek-cp/base
-[2026-12-22 11:34:16] CPU judge ctl-self/deepseek-cp/base
-[2026-12-22 11:44:21] CPU metrics ctl-self/deepseek-cp/base
-[2026-12-22 11:44:24] pushed to colab-rest: Colab: ctl-self/deepseek-cp/base
-[2026-12-22 11:44:24] CPU judge ctl-neutral/deepseek-cp/base
-[2026-12-22 11:53:37] CPU metrics ctl-neutral/deepseek-cp/base
-[2026-12-22 11:53:40] pushed to colab-rest: Colab: ctl-neutral/deepseek-cp/base
-[2026-12-22 11:53:40] CPU judge ctl-prefix/deepseek-cp/base
-[2026-12-22 12:01:56] CPU metrics ctl-prefix/deepseek-cp/base
-[2026-12-22 12:01:59] pushed to colab-rest: Colab: ctl-prefix/deepseek-cp/base
-[2026-12-22 12:01:59] CPU judge sban-syn/deepseek-cp/base
-[2026-12-22 12:08:22] CPU metrics sban-syn/deepseek-cp/base
-[2026-12-22 12:08:24] pushed to colab-rest: Colab: sban-syn/deepseek-cp/base
-[2026-12-22 12:08:24] CPU queue done
-[2026-12-22 12:08:24] report
-[2026-12-22 12:08:27] ERROR: report failed:
-    == metrics sban-syn/deepseek-pt/base (249 tasks)
-    {'n_tasks': 249, 'success': 0.0118, 'violated': 0.3914, 'complied_failed': 0.5968, 'pass_ignoring_ban': 0.0275, 'compliance': 0.6086, 'solved_any': 0.2088}
-    == judge sban/deepseek-cp/base (263 tasks)
-    /content/code_colapse/results/runs/sban/deepseek-cp/base: greedy pass@1 0.137, sample pass rate 0.099
-    == metrics sban/deepseek-cp/base (263 tasks)
-    {'n_tasks': 263, 'success': 0.0721, 'violated': 0.2347, 'complied_failed': 0.6932, 'pass_ignoring_ban': 0.0988, 'compliance': 0.7653, 'solved_any': 0.4068}
-    == judge ctl-self/deepseek-cp/base (357 tasks)
-    /content/code_colapse/results/runs/ctl-self/deepseek-cp/base: greedy pass@1 0.160, sample pass rate 0.112
-    == metrics ctl-self/deepseek-cp/base (357 tasks)
-    {'n_tasks': 357, 'success': 0.111, 'violated': 0.0175, 'complied_failed': 0.8715, 'pass_ignoring_ban': 0.1115, 'compliance': 0.9825, 'solved_any': 0.4622}
-    == judge ctl-neutral/deepseek-cp/base (358 tasks)
-    /content/code_colapse/results/runs/ctl-neutral/deepseek-cp/base: greedy pass@1 0.156, sample pass rate 0.116
-    == metrics ctl-neutral/deepseek-cp/base (358 tasks)
-    {'n_tasks': 358, 'success': 0.1156, 'violated': 0.0, 'complied_failed': 0.8844, 'pass_ignoring_ban': 0.1156, 'compliance': 1.0, 'solved_any': 0.4581}
-    == judge ctl-prefix/deepseek-cp/base (263 tasks)
-    /content/code_colapse/results/runs/ctl-prefix/deepseek-cp/base: greedy pass@1 0.175, sample pass rate 0.121
-    == metrics ctl-prefix/deepseek-cp/base (263 tasks)
-    {'n_tasks': 263, 'success': 0.1008, 'violated': 0.1972, 'complied_failed': 0.702, 'pass_ignoring_ban': 0.1215, 'compliance': 0.8028, 'solved_any': 0.384}
-    == judge sban-syn/deepseek-cp/base (249 tasks)
-    /content/code_colapse/results/runs/sban-syn/deepseek-cp/base: greedy pass@1 0.129, sample pass rate 0.105
-    == metrics sban-syn/deepseek-cp/base (249 tasks)
-    {'n_tasks': 249, 'success': 0.053, 'violated': 0.4524, 'complied_failed': 0.4946, 'pass_ignoring_ban': 0.1051, 'compliance': 0.5476, 'solved_any': 0.3133}
-    /content/code_colapse/src/collapse/report.py:74: FutureWarning: Downcasting object dtype arrays on .fillna, .ffill, .bfill is deprecated and will change in a future version. Call result.infer_objects(copy=False) instead. To opt-in to the future behavior, set `pd.set_option('future.no_silent_downcasting', True)`
-      df["order"] = df["step"].fillna(1e12) + df["alpha"].fillna(0)
-    Traceback (most recent call last):
-      File "<frozen runpy>", line 203, in _run_module_as_main
-      File "<frozen runpy>", line 88, in _run_code
-      File "/content/code_colapse/src/collapse/cli.py", line 250, in <module>
-        main()
-        ~~~~^^
-      File "/content/code_colapse/src/collapse/cli.py", line 134, in main
-        report.run(P, cfg)
-        ~~~~~~~~~~^^^^^^^^
-      File "/content/code_colapse/src/collapse/report.py", line 307, in run
-        interp_plot(df, rep / "fig5_interpolation.png")
-        ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-      File "/content/code_colapse/src/collapse/report.py", line 144, in interp_plot
-        axes[0].plot(a, p, color=COLORS[i], lw=2, marker="o", ms=4, label=model)
-                                 ~~~~~~^^^
-    IndexError: list index out of range
-[2026-12-22 12:08:27] ERROR: the queue stopped at the report (full log: /content/collapse_state/cpu.log)
+[2026-12-23 13:53:19] smoke test passed
+[2026-12-23 13:53:20] queue started in the background (pid 71220)
+[2026-12-23 13:53:22] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 50 GB RAM available | judging with 10 workers | PART=wording ladder ladder2 extra
+[2026-12-23 13:53:22] finished runs will be pushed to the colab-inertia branch
+[2026-12-23 13:53:23] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
+[2026-12-23 13:53:34] restored 0 finished runs from Drive (/content/drive/MyDrive/collapse_rest)
+[2026-12-23 13:53:34] queue: 34 jobs (finished ones are skipped)
+[2026-12-23 13:53:34] GPU sample sban-end/qwen/base (GPU_UTIL=0.85)
+[2026-12-23 14:08:59] GPU sample sban-strong/qwen/base (GPU_UTIL=0.85)
+[2026-12-23 14:09:34] CPU judge sban-end/qwen/base
+[2026-12-23 14:16:55] CPU metrics sban-end/qwen/base
