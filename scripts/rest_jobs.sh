@@ -18,18 +18,27 @@ REST_BAN="sban ctl-self ctl-neutral ctl-prefix sban-syn"
 NEW_WORDINGS="sban-end sban-strong sban-sys"
 NEW_LADDER="qwen7b deepseek7b qwen3b qwen05"
 NEW_EXTRA="phi4mini qwen3n4b qwen14b"
+# The ban-following fix: Qwen 1.5B tuned on tasks/sft_ban{pair,triv,plain}.jsonl (run.sh train).
+#     fix1   the paired-ban model on approach bans and without a ban (2 jobs): does it work at all?
+#     fix2   the two control models on the same, then syntax bans and an unseen wording on all three (10 jobs)
+FIX_CKPT=step-000462   # 2450 examples, batches of 16, 3 epochs
 REST_INTERP="py:qwen.hwide:interp-0.25 py:qwen.hwide:interp-0.50 py:qwen.hwide:interp-0.75"
 
 rest_jobs() {
   local p m s out=""
   for p in ${@:-all}; do
-    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra|l4a|l4b|l4c) ;;
-      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra, l4a, l4b, l4c)" >&2; return 1 ;; esac
+    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra|l4a|l4b|l4c|fix1|fix2) ;;
+      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra, l4a, l4b, l4c, fix1, fix2)" >&2; return 1 ;; esac
     # The same 28 jobs as ladder + ladder2 + extra, split over three L4 runtimes so that no run is
     # shared (use these three OR the three parts above, never both). Most useful jobs first.
     if [ "$p" = l4a ]; then
       for s in free sban $NEW_WORDINGS sban-syn ctl-self; do out="$out $s:qwen7b:base"; done
       out="$out free:qwen14b:base sban:qwen14b:base"
+    fi
+    if [ "$p" = fix1 ]; then for s in sban free; do out="$out $s:qwen.banpair:$FIX_CKPT"; done; fi
+    if [ "$p" = fix2 ]; then
+      for s in sban free; do for m in qwen.bantriv qwen.banplain; do out="$out $s:$m:$FIX_CKPT"; done; done
+      for s in sban-syn sban-end; do for m in qwen.banpair qwen.bantriv qwen.banplain; do out="$out $s:$m:$FIX_CKPT"; done; done
     fi
     if [ "$p" = l4b ]; then for s in free sban sban-syn ctl-self; do out="$out $s:deepseek7b:base"; done; fi
     if [ "$p" = l4c ]; then

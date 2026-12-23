@@ -74,7 +74,12 @@ def train(data_file: Path, base: str, out_dir: Path, cfg) -> None:
     model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float32).to(dev)
     if S.get("grad_ckpt", True): model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     model.config.use_cache = False
-    opt = torch.optim.AdamW(model.parameters(), lr=S.lr, weight_decay=S.weight_decay, betas=(0.9, 0.95), fused=dev == "cuda")
+    if S.get("optim", "adamw") == "adamw8bit":  # ~9 GB less than AdamW at 1.5B: fits a 24 GB card
+        import bitsandbytes as bnb
+
+        opt = bnb.optim.AdamW8bit(model.parameters(), lr=S.lr, weight_decay=S.weight_decay, betas=(0.9, 0.95))
+    else:
+        opt = torch.optim.AdamW(model.parameters(), lr=S.lr, weight_decay=S.weight_decay, betas=(0.9, 0.95), fused=dev == "cuda")
     sched = get_cosine_schedule_with_warmup(opt, max(1, int(S.warmup_frac * total)), total)
 
     # Fixed example order for all epochs, so a resumed run sees the same batches.

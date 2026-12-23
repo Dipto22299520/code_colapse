@@ -1,6 +1,6 @@
 """Command line: `collapse <step> [options]`. Every step is resumable and skips finished work.
 
-Data      ingest-codenet  build-tasks  build-bird  hand-check  build-regimes  self-data
+Data      ingest-codenet  build-tasks  build-bird  hand-check  build-regimes  self-data  build-ban-pairs
 GPU       sample  score  sft  interpolate
 CPU       judge  metrics  human  ban-tasks  shared-bans  wording-tasks  report
 Combined  eval   (sample + judge + score + metrics for one or more checkpoints)
@@ -130,6 +130,12 @@ def main(argv=None):
             write_jsonl(P.tasks / f"{suite}.jsonl", rows)
             mix = Counter(r["ban"]["feature"] for r in rows if r.get("ban")).most_common()
             print(f"{suite}: {len(rows)} tasks", mix)
+        return
+    if step == "build-ban-pairs":
+        from .data import ban_pairs
+
+        for k, v in ban_pairs.build(P.tasks, cfg).items():
+            print(f"{k}: {v}")
         return
     if step == "wording-tasks":
         from .analyze import wording_tasks

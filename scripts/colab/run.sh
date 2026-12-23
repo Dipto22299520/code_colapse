@@ -5,6 +5,7 @@
 #   check    GPU, CPUs, memory, settings for this card, checkpoints on Drive
 #   test     the test suite (CPU, GPU path, and the fork-bomb cap, as root like judging)
 #   smoke    3 tasks per model family on a throwaway root
+#   train    tune the models that PART needs (fix1, fix2)
 #   start    the queue in the background: sampling on the GPU while finished runs are judged
 #   follow   show progress until the queue ends (keep this running: Colab stops idle runtimes)
 #   status   what is done, running and waiting
@@ -322,6 +323,36 @@ run() {  # the queue itself (start runs this in the background)
   finish || die "the queue stopped at the report (full log: $STATE/cpu.log)"
 }
 
+train() {  # tune the models that this PART's jobs need; finished checkpoints are kept on Drive
+  [ -f "$CFG" ] || check
+  local j m d c mem bs acc names
+  names=$(for j in $(rest_jobs $PART); do IFS=: read -r _ m c <<<"$j"; [[ $m == *.ban* ]] && echo "$m:$c"; done | sort -u)
+  [ -n "$names" ] || { say "nothing to train for PART=$PART"; return 0; }
+  $PY -c "import bitsandbytes" 2>/dev/null || pip install -q bitsandbytes >> "$STATE/setup.log" 2>&1 || die "pip install bitsandbytes failed"
+  # Same optimizer on every card, so that the three models are comparable wherever they are trained.
+  mem=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits | head -1)
+  if [ "$mem" -ge 40000 ]; then bs=8; acc=2; else bs=2; acc=8; fi
+  printf 'sft:\n  optim: adamw8bit\n  batch_size: %s\n  grad_accum: %s\n  checkpoint_fracs: [1.0]\n' $bs $acc > "$STATE/sft.yaml"
+  for j in $names; do
+    m=${j%%:*}; c=${j#*:}; d=py/$m/$c
+    [ -f "$CKPT/$d/DONE" ] && { say "$m is already trained"; continue; }
+    if [ -f "$BACKUP/ckpt/$d/DONE" ]; then
+      say "restoring $m from Drive"; mkdir -p "$CKPT/$d" && cp -a "$BACKUP/ckpt/$d/." "$CKPT/$d/" || die "restore failed"; continue
+    fi
+    say "training $m on tasks/sft_${m#*.}.jsonl"
+    cli COLLAPSE_CKPT_ROOT="$CKPT" PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True $PY -m collapse.cli sft \
+      --config "$STATE/sft.yaml" --model "$m" --data "${m#*.}" 2>&1 | tee "$STATE/sft_$m.log"
+    [ "${PIPESTATUS[0]}" = 0 ] || die "training $m failed (full log: $STATE/sft_$m.log)"
+    [ -f "$CKPT/$d/DONE" ] || die "training $m ended, but $c is missing: $(ls "$CKPT/py/$m")"
+    if [ -d "$DRIVE" ]; then   # DONE last, so that a cut-off copy is never taken for a finished one
+      { mkdir -p "$BACKUP/ckpt/$d" && find "$CKPT/$d" -maxdepth 1 -type f ! -name DONE -exec cp {} "$BACKUP/ckpt/$d/" \; &&
+        [ "$(stat -c %s "$BACKUP/ckpt/$d/model.safetensors")" = "$(stat -c %s "$CKPT/$d/model.safetensors")" ] &&
+        cp "$CKPT/$d/DONE" "$BACKUP/ckpt/$d/"; } || say "WARNING: Drive copy of $m failed"
+    fi
+    say "trained $m"
+  done
+}
+
 running() { [ -s "$STATE/run.pid" ] && kill -0 "$(cat "$STATE/run.pid")" 2>/dev/null; }
 
 start() {
@@ -379,9 +410,9 @@ save() {  # back up every finished run, push them, and pack them into one archiv
 [ $# -gt 0 ] || set -- status
 for stage in "$@"; do
   case "$stage" in
-    setup|check|test|smoke|start|follow|status|stop|save|run)
+    setup|check|test|smoke|train|start|follow|status|stop|save|run)
       [ "$stage" = test ] && stage=tests
       $stage || exit 1 ;;
-    *) die "unknown stage $stage (setup check test smoke start follow status stop save)" ;;
+    *) die "unknown stage $stage (setup check test smoke train start follow status stop save)" ;;
   esac
 done

@@ -79,11 +79,22 @@ diversity:
   kl_alpha: 0.5            # additive smoothing for KL(human || model)
   seed: 0
 
+ban_pairs:                 # training data that teaches ban-following (collapse build-ban-pairs)
+  held_out: ["c:sort", "c:dict", "m:collections", "b:sum", "b:abs", "c:while", "c:nested_loop"]  # never banned in training
+  min_use: 2               # training solutions of the problem that use the feature
+  min_avoid: 2             # and that avoid it
+  per_problem: 4           # pairs per problem at most
+  per_feature: 200         # pairs per banned feature at most
+  max_chars: 5000          # statement + solution, so that every example fits sft.max_len in all files
+  near_copy: 0.3           # drop a training problem that overlaps a test statement this much
+  seed: 0
+
 sft:
   epochs: 3
   lr: 1.0e-5
   batch_size: 8            # micro-batch; effective batch = batch_size * grad_accum
   grad_accum: 2
+  optim: adamw             # adamw | adamw8bit (needs bitsandbytes; for 24 GB cards)
   data: null               # SFT jsonl (null = tasks/sft_train.jsonl, or sql_train.jsonl for suite sql)
   warmup_frac: 0.05
   weight_decay: 0.0
