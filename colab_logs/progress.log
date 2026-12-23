@@ -1,20 +1,21 @@
-[2026-12-23 17:26:51] installing vllm==0.34.0 (it brings its own torch; a few minutes)
-[2026-12-23 17:29:41] setup done
-[2026-12-23 17:29:43] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=l4c
-[2026-12-23 17:29:43] finished runs will be pushed to the colab-inertia-c branch
-[2026-12-23 17:29:43] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
-37 passed, 3 warnings in 77.72s (0:01:17)
-[2026-12-23 17:31:05] smoke test (downloads the Qwen and DeepSeek base models the first time)
+[2026-12-23 19:38:32] installing vllm==0.34.0 (it brings its own torch; a few minutes)
+[2026-12-23 19:41:22] setup done
+[2026-12-23 19:41:24] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=l4c
+[2026-12-23 19:41:24] finished runs will be pushed to the colab-inertia-c branch
+[2026-12-23 19:41:24] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
+37 passed, 3 warnings in 75.85s (0:01:15)
+[2026-12-23 19:42:43] smoke test (downloads the Qwen and DeepSeek base models the first time)
     sban/qwen-pt/base: 3/3 greedy answers compile
     py/deepseek-pt/base: 3/3 greedy answers compile
     scores: 3 tasks
-[2026-12-23 17:37:21] smoke test passed
-[2026-12-23 17:37:21] queue started in the background (pid 6747)
-[2026-12-23 17:37:23] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=l4c
-[2026-12-23 17:37:23] finished runs will be pushed to the colab-inertia-c branch
-[2026-12-23 17:37:25] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
-[2026-12-23 17:37:25] queue: 15 jobs (finished ones are skipped)
-[2026-12-23 17:37:25] GPU sample free/qwen3b/base (GPU_UTIL=0.85)
-[2026-12-23 18:58:12] GPU sample sban/qwen3b/base (GPU_UTIL=0.85)
-[2026-12-23 18:58:26] CPU judge free/qwen3b/base
-[2026-12-23 19:20:57] CPU metrics free/qwen3b/base
+[2026-12-23 19:48:50] smoke test passed
+[2026-12-23 19:48:50] queue started in the background (pid 8282)
+[2026-12-23 19:48:52] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=l4c
+[2026-12-23 19:48:52] finished runs will be pushed to the colab-inertia-c branch
+[2026-12-23 19:48:54] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
+[2026-12-23 19:48:57] restored 0 finished runs from Drive (/content/drive/MyDrive/collapse_rest)
+[2026-12-23 19:48:57] queue: 15 jobs (finished ones are skipped)
+[2026-12-23 19:48:57] GPU sample sban/qwen3b/base (GPU_UTIL=0.85)
+[2026-12-23 20:22:56] GPU sample free/qwen05/base (GPU_UTIL=0.85)
+[2026-12-23 20:22:57] CPU judge sban/qwen3b/base
+[2026-12-23 20:31:21] CPU metrics sban/qwen3b/base
