@@ -19,3 +19,7 @@
 [2026-12-23 14:08:59] GPU sample sban-strong/qwen/base (GPU_UTIL=0.85)
 [2026-12-23 14:09:34] CPU judge sban-end/qwen/base
 [2026-12-23 14:16:55] CPU metrics sban-end/qwen/base
+[2026-12-23 14:17:02] pushed to colab-inertia: Colab: sban-end/qwen/base
+[2026-12-23 14:23:16] GPU sample sban-sys/qwen/base (GPU_UTIL=0.85)
+[2026-12-23 14:24:02] CPU judge sban-strong/qwen/base
+[2026-12-23 14:31:32] CPU metrics sban-strong/qwen/base
