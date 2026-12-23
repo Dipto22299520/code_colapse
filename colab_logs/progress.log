@@ -19,3 +19,8 @@
 [2026-12-23 20:22:56] GPU sample free/qwen05/base (GPU_UTIL=0.85)
 [2026-12-23 20:22:57] CPU judge sban/qwen3b/base
 [2026-12-23 20:31:21] CPU metrics sban/qwen3b/base
+[2026-12-23 20:31:25] pushed to colab-inertia-c: Colab: sban/qwen3b/base
+[2026-12-23 20:50:02] GPU sample sban/qwen05/base (GPU_UTIL=0.85)
+[2026-12-23 20:50:25] CPU judge free/qwen05/base
+[2026-12-23 21:00:59] GPU sample free/phi4mini/base (GPU_UTIL=0.85)
+[2026-12-23 21:06:48] CPU metrics free/qwen05/base
