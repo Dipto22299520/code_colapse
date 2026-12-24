@@ -1,32 +1,23 @@
-[2026-12-23 21:48:22] installing vllm==0.34.0 (it brings its own torch; a few minutes)
-[2026-12-23 21:50:53] setup done
-[2026-12-23 21:50:55] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=fix1
-[2026-12-23 21:50:55] finished runs will be pushed to the colab-fix branch
-[2026-12-23 21:50:55] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
-40 passed, 3 warnings in 75.29s (0:01:15)
-[2026-12-23 21:52:14] smoke test (downloads the Qwen and DeepSeek base models the first time)
+[2026-12-24 02:43:06] installing vllm==0.34.0 (it brings its own torch; a few minutes)
+[2026-12-24 02:45:40] setup done
+[2026-12-24 02:45:42] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=fix1
+[2026-12-24 02:45:42] finished runs will be pushed to the colab-fix branch
+[2026-12-24 02:45:42] tests (no real root set; includes the GPU path and, as root, the fork-bomb cap)
+48 passed, 3 warnings in 74.11s (0:01:14)
+[2026-12-24 02:47:00] smoke test (downloads the Qwen and DeepSeek base models the first time)
     sban/qwen-pt/base: 3/3 greedy answers compile
     py/deepseek-pt/base: 3/3 greedy answers compile
     scores: 3 tasks
-[2026-12-23 21:58:16] smoke test passed
-[2026-12-23 21:58:18] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=fix1
-[2026-12-23 21:58:18] finished runs will be pushed to the colab-fix branch
-[2026-12-23 21:58:22] training qwen.banpair on tasks/sft_banpair.jsonl
-[2026-12-23 22:54:14] trained qwen.banpair
-[2026-12-23 22:54:14] queue started in the background (pid 20363)
-[2026-12-23 22:54:16] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 50 GB RAM available | judging with 10 workers | PART=fix1
-[2026-12-23 22:54:16] finished runs will be pushed to the colab-fix branch
-[2026-12-23 22:54:18] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
-[2026-12-23 22:55:09] restored 9 finished runs from Drive (/content/drive/MyDrive/collapse_rest)
-[2026-12-23 22:55:09] queue: 2 jobs (finished ones are skipped)
-[2026-12-23 22:55:09] GPU sample sban/qwen.banpair/step-000462 (GPU_UTIL=0.85)
-[2026-12-23 23:12:57] GPU sample free/qwen.banpair/step-000462 (GPU_UTIL=0.85)
-[2026-12-23 23:13:09] CPU judge sban/qwen.banpair/step-000462
-[2026-12-23 23:21:28] CPU metrics sban/qwen.banpair/step-000462
-[2026-12-23 23:21:33] pushed to colab-fix: Colab: sban/qwen.banpair/step-000462
-[2026-12-24 00:00:38] GPU queue done
-[2026-12-24 00:01:34] CPU judge free/qwen.banpair/step-000462
-[2026-12-24 00:23:06] CPU metrics free/qwen.banpair/step-000462
-[2026-12-24 00:23:11] pushed to colab-fix: Colab: free/qwen.banpair/step-000462
-[2026-12-24 00:23:11] CPU queue done
-[2026-12-24 00:23:11] report
+[2026-12-24 02:52:51] smoke test passed
+[2026-12-24 02:52:53] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=fix1
+[2026-12-24 02:52:53] finished runs will be pushed to the colab-fix branch
+[2026-12-24 02:52:59] restoring qwen.banpair from Drive
+[2026-12-24 02:53:57] queue started in the background (pid 6490)
+[2026-12-24 02:54:00] GPU NVIDIA L4 (23034 MiB) | 12 CPUs | 51 GB RAM available | judging with 10 workers | PART=fix1
+[2026-12-24 02:54:00] finished runs will be pushed to the colab-fix branch
+[2026-12-24 02:54:01] sandbox check passed: nobody cannot read the results, /root or Drive, and the process cap works
+[2026-12-24 02:54:37] restored 9 finished runs from Drive (/content/drive/MyDrive/collapse_rest)
+[2026-12-24 02:54:37] queue: 2 jobs (finished ones are skipped)
+[2026-12-24 02:54:37] GPU queue done
+[2026-12-24 02:54:37] CPU queue done
+[2026-12-24 02:54:37] report
