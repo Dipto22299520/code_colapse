@@ -22,18 +22,25 @@ NEW_EXTRA="phi4mini qwen3n4b qwen14b"
 #     fix1   the paired-ban model on approach bans and without a ban (2 jobs): does it work at all?
 #     fix2   the two control models on the same, then syntax bans and an unseen wording on all three (10 jobs)
 FIX_CKPT=step-000462   # 2450 examples, batches of 16, 3 epochs
+# Attention boost on the released Qwen 1.5B (src/collapse/boost.py), no training. boost-1 changes
+# nothing and is the baseline of that sampler. ctl-self: the same boost on an irrelevant ban, to
+# see what the boost costs when there is nothing to obey.
+#     boost   6 jobs, the most useful first
 REST_INTERP="py:qwen.hwide:interp-0.25 py:qwen.hwide:interp-0.50 py:qwen.hwide:interp-0.75"
 
 rest_jobs() {
   local p m s out=""
   for p in ${@:-all}; do
-    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra|l4a|l4b|l4c|fix1|fix2) ;;
-      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra, l4a, l4b, l4c, fix1, fix2)" >&2; return 1 ;; esac
+    case "$p" in qwen|deepseek|interp|all|wording|ladder|ladder2|extra|l4a|l4b|l4c|fix1|fix2|boost) ;;
+      *) echo "unknown part: $p (qwen, deepseek, interp, all, wording, ladder, ladder2, extra, l4a, l4b, l4c, fix1, fix2, boost)" >&2; return 1 ;; esac
     # The same 28 jobs as ladder + ladder2 + extra, split over three L4 runtimes so that no run is
     # shared (use these three OR the three parts above, never both). Most useful jobs first.
     if [ "$p" = l4a ]; then
       for s in free sban $NEW_WORDINGS sban-syn ctl-self; do out="$out $s:qwen7b:base"; done
       out="$out free:qwen14b:base sban:qwen14b:base"
+    fi
+    if [ "$p" = boost ]; then
+      out="$out sban:qwen:boost-1 sban:qwen:boost-16 sban:qwen:boost-4 ctl-self:qwen:boost-16 ctl-self:qwen:boost-1 sban:qwen:boost-64"
     fi
     if [ "$p" = fix1 ]; then for s in sban free; do out="$out $s:qwen.banpair:$FIX_CKPT"; done; fi
     if [ "$p" = fix2 ]; then

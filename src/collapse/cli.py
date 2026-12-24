@@ -36,6 +36,8 @@ def _tasks(P, suite, model=None):
 
 
 def _weights(cfg, P, suite, model, ckpt):
+    if ckpt.startswith("boost-"):  # attention boost: the released weights, changed only while sampling
+        return config.hub(cfg, model)
     # The ban experiment samples the Python checkpoints under a new prompt.
     return P.weights(cfg, "py" if suite in BAN_SUITES else suite, model, ckpt)
 
@@ -217,6 +219,10 @@ def main(argv=None):
                 # vLLM keeps most of the GPU until its process exits, so GPU stages of a
                 # combined run each get a fresh process.
                 _subprocess(argv, stage, ckpt)
+            elif stage == "sample" and ckpt.startswith("boost-"):
+                from . import boost
+
+                boost.run(tasks, _weights(cfg, P, a.suite, a.model, ckpt), run_dir, cfg, boost.factor(ckpt), n=n, style=style)
             elif stage == "sample":
                 from . import sample
 
