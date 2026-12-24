@@ -19,3 +19,7 @@
 [2026-12-24 13:08:48] GPU sample sban/qwen/boost-4 (GPU_UTIL=0.85)
 [2026-12-24 13:09:11] CPU judge sban/qwen/boost-16
 [2026-12-24 13:16:31] CPU metrics sban/qwen/boost-16
+[2026-12-24 13:16:35] pushed to colab-boost: Colab: sban/qwen/boost-16
+[2026-12-24 16:46:12] GPU sample ctl-self/qwen/boost-16 (GPU_UTIL=0.85)
+[2026-12-24 16:46:35] CPU judge sban/qwen/boost-4
+[2026-12-24 16:54:17] CPU metrics sban/qwen/boost-4
