@@ -27,3 +27,6 @@
 [2026-12-24 00:00:38] GPU queue done
 [2026-12-24 00:01:34] CPU judge free/qwen.banpair/step-000462
 [2026-12-24 00:23:06] CPU metrics free/qwen.banpair/step-000462
+[2026-12-24 00:23:11] pushed to colab-fix: Colab: free/qwen.banpair/step-000462
+[2026-12-24 00:23:11] CPU queue done
+[2026-12-24 00:23:11] report
